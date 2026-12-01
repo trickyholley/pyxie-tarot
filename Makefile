@@ -1,7 +1,7 @@
 .PHONY: dev dev-backend dev-frontend install install-root install-backend install-frontend \
 test test-backend test-frontend test-e2e test-a11y lint lint-backend lint-frontend clean \
-db-restore db-seed db-seed-deck db-migrate db-upgrade db-downgrade db-history \
-redis-flush s3-wipe-diary-photos-dev terraform tunnel android android-release patch user
+db-restore db-seed db-seed-deck db-revision db-upgrade db-downgrade db-history \
+redis-flush s3-wipe-diary-photos-dev terraform tunnel android android-release ios patch user
 
 DB_URL := $(shell grep -E '^DATABASE_URL=' backend/.env 2>/dev/null | cut -d'=' -f2- | sed 's/postgresql+[^:]*:/postgresql:/')
 REDIS_URL := $(shell grep -E '^REDIS_URL=' backend/.env 2>/dev/null | cut -d'=' -f2-)
@@ -40,8 +40,8 @@ db-seed-deck:
 	@cd backend && uv run python -m app.seed_decks
 	@echo "✓ System deck seeded"
 
-db-migrate:
-	@test -n "$(MSG)" || (echo "✗ Usage: make db-migrate MSG=\"description\"" && exit 1)
+db-revision:
+	@test -n "$(MSG)" || (echo "✗ Usage: make db-revision MSG=\"description\"" && exit 1)
 	@cd backend && uv run alembic revision --autogenerate -m "$(MSG)"
 
 db-upgrade:
@@ -161,6 +161,12 @@ android:
 	@cd frontend/apps/app && pnpm cap:sync
 	@test -n "$(ANDROID_STUDIO_PATH)" || (echo "✗ ANDROID_STUDIO_PATH not found in .env (see .env.example)" && exit 1)
 	@cd frontend/apps/app && CAPACITOR_ANDROID_STUDIO_PATH=$(ANDROID_STUDIO_PATH) pnpm cap:open
+
+ios:
+	@echo "Syncing iOS native shell..."
+	@cd frontend/apps/app && pnpm cap:sync:ios
+	@if [ "$$(uname)" = Darwin ]; then cd frontend/apps/app && pnpm cap:open:ios; \
+	else echo "Skipping Xcode (macOS only)"; fi
 
 # Builds a signed release .aab for Play Store submission. Needs ANDROID_KEYSTORE_PROPERTIES in .env
 # pointing at a keystore.properties (storeFile/storePassword/keyAlias/keyPassword — see

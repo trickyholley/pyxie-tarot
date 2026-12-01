@@ -6,7 +6,7 @@ description: >-
 
 inputs:
   playwright-version:
-    description: The Playwright version the job's container image is pinned to (e.g. 1.63.0).
+    description: The Playwright version the job's container image is pinned to (e.g. 1.65.1).
     required: true
 
 runs:

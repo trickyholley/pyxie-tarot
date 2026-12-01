@@ -71,6 +71,15 @@ def revoke_licence(user: User, refunded_purchase_at: datetime) -> None:
     _clear_licence(user)
 
 
+def grant_comp(user: User) -> None:
+    """Gifts a permanent licence."""
+    if user.has_lapsed_stretch:
+        bank_current_stretch(user)
+    _clear_licence(user)
+    user.licence = Licence.COMP
+    _start_stretch_if_idle(user)
+
+
 def _start_stretch_if_idle(user: User) -> None:
     if user.arcana_anchor_at is None:
         user.arcana_months_banked = max(1, user.arcana_months_banked)

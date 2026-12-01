@@ -4,19 +4,13 @@ import { Button, Table, TableBody, TableCell, TableHead, TableHeader, TableRow }
 import { Pencil, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import TruncatedText from "@/components/TruncatedText";
-import { PAGE_SIZE } from "@/lib/useAdminList";
+import { maxTableHeight } from "@/lib/useAdminList";
 
 interface SpreadsTableProps {
   spreads: AdminSpread[];
   onEdit: (spread: AdminSpread) => void;
   onDelete: (spread: AdminSpread) => void;
 }
-
-// Row/header heights (rem) matching TableRow's h-12.5 below and the header row's default height -
-// caps the table at one full page instead of a hardcoded number that drifts if PAGE_SIZE changes.
-const ROW_HEIGHT_REM = 3.125;
-const HEADER_HEIGHT_REM = 2.5;
-const maxTableHeight = `min(${PAGE_SIZE * ROW_HEIGHT_REM + HEADER_HEIGHT_REM}rem, calc(100vh - 14rem))`;
 
 export default function SpreadsTable({ spreads, onEdit, onDelete }: SpreadsTableProps) {
   const { t } = useTranslation(["spreads", "common"]);

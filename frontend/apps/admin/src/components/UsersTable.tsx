@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { Role, User } from "@pyxie/api-client";
+import { Licence, Role, User } from "@pyxie/api-client";
 import {
   Badge,
   Button,
@@ -15,29 +15,32 @@ import {
   TableHeader,
   TableRow,
 } from "@pyxie/ui";
-import { Pencil, Trash2 } from "lucide-react";
+import { Gift, Pencil, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import TruncatedText from "@/components/TruncatedText";
+import { maxTableHeight } from "@/lib/useAdminList";
+
+const COMPABLE_LICENCES: Licence[] = [Licence.NONE, Licence.SUBSCRIPTION];
 
 interface UsersTableProps {
   users: User[];
   onEdit: (user: User) => void;
   onRoleChange: (user: User, role: Role) => void;
+  onComp: (user: User) => void;
   onDelete: (user: User) => void;
 }
 
-export default function UsersTable({ users, onEdit, onRoleChange, onDelete }: UsersTableProps) {
+export default function UsersTable({ users, onEdit, onRoleChange, onComp, onDelete }: UsersTableProps) {
   const { t } = useTranslation(["users", "common"]);
   return (
-    // 65rem caps height at Users.tsx's PAGE_SIZE (20 rows * 3.125rem + 2.5rem header).
-    // TODO: derive from useAdminList's PAGE_SIZE instead of this hardcoded value - see SpreadsTable.tsx.
-    <div className="h-[min(65rem,calc(100vh-14rem))] overflow-y-auto *:data-[slot=table-container]:overflow-visible">
+    <div className="overflow-y-auto *:data-[slot=table-container]:overflow-visible" style={{ height: maxTableHeight }}>
       <Table className="table-fixed">
         <TableHeader className="sticky top-0 z-10 bg-background">
           <TableRow className="bg-muted hover:bg-muted">
-            <TableHead className="w-3/12">{t("table.username")}</TableHead>
-            <TableHead className="w-3/12">{t("table.email")}</TableHead>
+            <TableHead className="w-2/12">{t("table.username")}</TableHead>
+            <TableHead className="w-2/12">{t("table.email")}</TableHead>
             <TableHead className="w-2/12">{t("table.role")}</TableHead>
+            <TableHead className="w-2/12">{t("table.licence")}</TableHead>
             <TableHead className="w-2/12">{t("common:created")}</TableHead>
             <TableHead className="w-2/12" />
           </TableRow>
@@ -67,9 +70,20 @@ export default function UsersTable({ users, onEdit, onRoleChange, onDelete }: Us
                   </SelectContent>
                 </Select>
               </TableCell>
+              <TableCell>
+                <Badge variant="outline">{t(`licence.${user.licence}`)}</Badge>
+              </TableCell>
               <TableCell>{new Date(user.created_at).toLocaleDateString()}</TableCell>
               <TableCell>
                 <div className="flex gap-1">
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
+                    disabled={!COMPABLE_LICENCES.includes(user.licence)}
+                    onClick={() => onComp(user)}
+                  >
+                    <Gift />
+                  </Button>
                   <Button variant="ghost" size="icon-xs" onClick={() => onEdit(user)}>
                     <Pencil />
                   </Button>

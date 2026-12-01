@@ -11,7 +11,14 @@
   "table": {
     "username": "Username",
     "email": "Email",
-    "role": "Role"
+    "role": "Role",
+    "licence": "Licence"
+  },
+  "licence": {
+    "none": "Free",
+    "subscription": "Subscription",
+    "perpetual": "Perpetual",
+    "comp": "Gift"
   },
   "createDialog": {
     "trigger": "Create user",

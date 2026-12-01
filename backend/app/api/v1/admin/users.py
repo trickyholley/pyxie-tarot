@@ -8,12 +8,13 @@ from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.account_deletion import delete_user_and_photos
+from app.core.billing.licence import grant_comp
 from app.core.db import commit_or_conflict, paginate, scalar_or_404
 from app.core.security import require_admin
 from app.database import get_db_session
 from app.models.user import User
 from app.schemas.pagination import Page
-from app.schemas.user import Role, UserRead, UserUpdate
+from app.schemas.user import Licence, Role, UserRead, UserUpdate
 
 from . import admin_router
 
@@ -77,6 +78,25 @@ async def update_user_role(
     target = await scalar_or_404(db, select(User).where(User.id == user_id), "User not found")
 
     target.role = new_role
+    await db.commit()
+    await db.refresh(target)
+    return target
+
+
+@router.post("/{user_id}/comp", response_model=UserRead)
+async def grant_user_comp(
+    user_id: uuid.UUID,
+    db: Annotated[AsyncSession, Depends(get_db_session)],
+) -> User:
+    target = await scalar_or_404(db, select(User).where(User.id == user_id), "User not found")
+
+    if target.licence not in (Licence.NONE, Licence.SUBSCRIPTION):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Can't comp a user with a '{target.licence}' licence",
+        )
+
+    grant_comp(target)
     await db.commit()
     await db.refresh(target)
     return target

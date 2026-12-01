@@ -2,8 +2,13 @@
 import { errorMessage } from "@pyxie/api-client";
 import { useEffect, useState } from "react";
 
-// Exported so table components can size their scroll cap to one full page - see SpreadsTable.tsx/UsersTable.tsx.
-export const PAGE_SIZE = 20;
+const PAGE_SIZE = 20;
+
+// Row/header heights (rem) matching TableRow's h-12.5 and the header row's default height -
+// caps the table at one full page instead of a hardcoded number that drifts if PAGE_SIZE changes.
+const ROW_HEIGHT_REM = 3.125;
+const HEADER_HEIGHT_REM = 2.5;
+export const maxTableHeight = `min(${PAGE_SIZE * ROW_HEIGHT_REM + HEADER_HEIGHT_REM}rem, calc(100vh - 14rem))`;
 
 interface Page<T> {
   items: T[];

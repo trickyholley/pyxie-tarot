@@ -4,6 +4,7 @@ import { Button, Table, TableBody, TableCell, TableHead, TableHeader, TableRow }
 import { BookOpen, Pencil, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import TruncatedText from "@/components/TruncatedText";
+import { maxTableHeight } from "@/lib/useAdminList";
 
 interface DecksTableProps {
   decks: AdminDeck[];
@@ -15,7 +16,7 @@ interface DecksTableProps {
 export default function DecksTable({ decks, onViewCards, onEdit, onDelete }: DecksTableProps) {
   const { t } = useTranslation(["decks", "common"]);
   return (
-    <div className="h-[min(65rem,calc(100vh-14rem))] overflow-y-auto *:data-[slot=table-container]:overflow-visible">
+    <div className="overflow-y-auto *:data-[slot=table-container]:overflow-visible" style={{ height: maxTableHeight }}>
       <Table className="table-fixed">
         <TableHeader className="sticky top-0 z-10 bg-background">
           <TableRow className="bg-muted hover:bg-muted">

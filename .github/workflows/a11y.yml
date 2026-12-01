@@ -30,7 +30,7 @@ jobs:
     # browser executables on a mismatch. Bump the image tag and that input together, in both this file
     # and its sibling (e2e.yml / a11y.yml).
     container:
-      image: mcr.microsoft.com/playwright:v1.63.0-noble
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
       # --ipc=host - Chromium can OOM/crash without it (Playwright's own Docker
       # guidance). --init - reaps zombie processes left by the webServer's uvicorn/vite children.
       options: --ipc=host --init
@@ -62,7 +62,7 @@ jobs:
 
       - uses: ./.github/actions/e2e-setup
         with:
-          playwright-version: "1.63.0"
+          playwright-version: "1.65.1"
 
       - name: Run E2E tests
         working-directory: frontend/e2e

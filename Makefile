@@ -1,6 +1,6 @@
 .PHONY: dev dev-backend dev-frontend install install-root install-backend install-frontend \
 test test-backend test-frontend test-e2e test-a11y lint lint-backend lint-frontend clean \
-db-restore db-seed db-seed-deck db-migrate db-upgrade db-downgrade db-history \
+db-restore db-seed db-seed-deck db-revision db-upgrade db-downgrade db-history \
 redis-flush s3-wipe-diary-photos-dev terraform tunnel android android-release patch user
 
 DB_URL := $(shell grep -E '^DATABASE_URL=' backend/.env 2>/dev/null | cut -d'=' -f2- | sed 's/postgresql+[^:]*:/postgresql:/')
@@ -40,8 +40,8 @@ db-seed-deck:
 	@cd backend && uv run python -m app.seed_decks
 	@echo "✓ System deck seeded"
 
-db-migrate:
-	@test -n "$(MSG)" || (echo "✗ Usage: make db-migrate MSG=\"description\"" && exit 1)
+db-revision:
+	@test -n "$(MSG)" || (echo "✗ Usage: make db-revision MSG=\"description\"" && exit 1)
 	@cd backend && uv run alembic revision --autogenerate -m "$(MSG)"
 
 db-upgrade:

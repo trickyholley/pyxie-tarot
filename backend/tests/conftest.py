@@ -47,7 +47,7 @@ async def db_engine(db_url: str):
         async with engine.connect():
             pass
     except Exception as exc:  # noqa: BLE001 - any connection failure means "skip", not "fail"
-        pytest.skip(f"Could not connect to Postgres at {db_url}: {exc}")
+        pytest.skip(f"Could not connect to Postgres (DATABASE_URL in backend/.env): {exc}")
     yield engine
     await engine.dispose()
 

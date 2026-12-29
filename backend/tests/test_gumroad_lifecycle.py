@@ -7,9 +7,11 @@ from app.schemas.tarot import MAX_ARCANA_STEP, TarotCard
 from app.schemas.user import Licence, LicenceSource
 from tests.factories import user_row
 from tests.gumroad_helpers import (
+    MONTHLY_PRODUCT_ID,
     WEBHOOK_URL,
     cancellation_body,
     membership_ended_body,
+    sale_body,
 )
 
 pytestmark = pytest.mark.usefixtures("configure_gumroad")
@@ -155,3 +157,24 @@ async def test_cancellation_never_downgrades_a_comped_licence(client, make_user,
     row = await user_row(db_session, user.id)
     assert row.licence is Licence.COMP
     assert row.licence_cancels_at_period_end is False
+
+
+async def test_comp_survives_the_old_subscription_renewing_then_ending(
+    client, make_admin, make_user, auth_headers, db_session
+):
+    admin = await make_admin()
+    user = await make_user(
+        licence=Licence.SUBSCRIPTION,
+        licence_source=LicenceSource.GUMROAD,
+        licence_expires_at=datetime.now(UTC) + timedelta(days=1),
+        gumroad_subscription_id="sub_abc123",
+    )
+    fields = {"url_params[user_id]": str(user.id), "subscription_id": "sub_abc123"}
+    await client.post(f"/api/v1/admin/users/{user.id}/comp", headers=auth_headers(admin))
+
+    for body in (sale_body(short_product_id=MONTHLY_PRODUCT_ID, **fields), membership_ended_body(**fields)):
+        response = await client.post(WEBHOOK_URL, content=body)
+
+        assert response.status_code == 204
+        row = await user_row(db_session, user.id)
+        assert row.licence is Licence.COMP

@@ -81,6 +81,7 @@ def grant_comp(user: User) -> None:
 
 
 def revoke_comp(user: User) -> None:
+    """Takes back a gifted licence, keeping the progress made on it."""
     bank_current_stretch(user)
     _clear_licence(user)
 

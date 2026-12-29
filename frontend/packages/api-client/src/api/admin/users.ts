@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { API } from "@api-client/constants";
 import { PaginatedUsers, Role, User } from "@api-client/models";
-import { del, getJson, patchJson, postJson } from "@api-client/utils.ts";
+import { apiFetch, del, getJson, patchJson, postJson } from "@api-client/utils.ts";
 
 const baseUrl = `${API.BASE_URL}/admin/users`;
 
@@ -36,6 +36,11 @@ export function updateUserRole(userId: string, role: Role): Promise<User> {
 
 export function grantUserComp(userId: string): Promise<User> {
   return postJson(`${baseUrl}/${userId}/comp`);
+}
+
+export async function revokeUserComp(userId: string): Promise<User> {
+  const response = await apiFetch(`${baseUrl}/${userId}/comp`, { method: "DELETE" });
+  return await response.json();
 }
 
 export function deleteUser(userId: string): Promise<void> {

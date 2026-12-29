@@ -15,12 +15,11 @@ import {
   TableHeader,
   TableRow,
 } from "@pyxie/ui";
-import { Gift, Pencil, Trash2 } from "lucide-react";
+import { Gift, Pencil, Trash2, Undo2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import TruncatedText from "@/components/TruncatedText";
+import { compAction } from "@/lib/compAction";
 import { maxTableHeight } from "@/lib/useAdminList";
-
-const COMPABLE_LICENCES: Licence[] = [Licence.NONE, Licence.SUBSCRIPTION];
 
 interface UsersTableProps {
   users: User[];
@@ -79,10 +78,11 @@ export default function UsersTable({ users, onEdit, onRoleChange, onComp, onDele
                   <Button
                     variant="ghost"
                     size="icon-xs"
-                    disabled={!COMPABLE_LICENCES.includes(user.licence)}
+                    aria-label={t(`compDialog.${compAction(user)}.title`)}
+                    disabled={user.licence === Licence.PERPETUAL}
                     onClick={() => onComp(user)}
                   >
-                    <Gift />
+                    {compAction(user) === "grant" ? <Gift /> : <Undo2 />}
                   </Button>
                   <Button variant="ghost" size="icon-xs" onClick={() => onEdit(user)}>
                     <Pencil />

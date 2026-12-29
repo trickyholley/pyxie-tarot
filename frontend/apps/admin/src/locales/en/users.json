@@ -43,5 +43,17 @@
   "roleChangeDialog": {
     "title": "Change role?",
     "descriptionTemplate": "Set {{username}}'s role to \"{{role}}\"? This changes what they can access."
+  },
+  "compDialog": {
+    "grant": {
+      "title": "Gift licence?",
+      "description": "Give {{username}} a permanent licence for free. This doesn't cancel a paid subscription - they'll need to do that themselves.",
+      "error": "Failed to gift licence"
+    },
+    "revoke": {
+      "title": "Revoke gifted licence?",
+      "description": "Return {{username}} to the free tier. They'll keep their arcana progress, but any subscription they had before the gift won't be restored.",
+      "error": "Failed to revoke licence"
+    }
   }
 }

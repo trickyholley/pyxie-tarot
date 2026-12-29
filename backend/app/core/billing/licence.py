@@ -80,6 +80,11 @@ def grant_comp(user: User) -> None:
     _start_stretch_if_idle(user)
 
 
+def revoke_comp(user: User) -> None:
+    bank_current_stretch(user)
+    _clear_licence(user)
+
+
 def _start_stretch_if_idle(user: User) -> None:
     if user.arcana_anchor_at is None:
         user.arcana_months_banked = max(1, user.arcana_months_banked)

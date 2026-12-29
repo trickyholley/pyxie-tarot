@@ -5,6 +5,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import UsersTable from "../../src/components/UsersTable";
+import usersLocale from "../../src/locales/en/users.json";
 
 const USERS = [
   makeTestUser({
@@ -23,6 +24,9 @@ const USERS = [
     updated_at: "2026-02-15T00:00:00Z",
   }),
 ];
+
+const { grant, revoke } = usersLocale.compDialog;
+const COMP_BUTTON = (name: string) => name === grant.title || name === revoke.title;
 
 describe("UsersTable", () => {
   it("renders one row per user with username, email, role, and created date", () => {
@@ -59,6 +63,29 @@ describe("UsersTable", () => {
     await user.click(deleteButton);
 
     expect(onDelete).toHaveBeenCalledWith(USERS[0]);
+  });
+
+  it.each(["none", "subscription", "comp"] as const)(
+    "calls onComp with the row's user when the licence is %s",
+    async (licence) => {
+      const user = userEvent.setup();
+      const onComp = vi.fn();
+      const target = { ...USERS[0], licence };
+      render(
+        <UsersTable users={[target]} onEdit={vi.fn()} onRoleChange={vi.fn()} onComp={onComp} onDelete={vi.fn()} />,
+      );
+
+      await user.click(screen.getByRole("button", { name: COMP_BUTTON }));
+
+      expect(onComp).toHaveBeenCalledWith(target);
+    },
+  );
+
+  it("disables the gift button for a perpetual licence", () => {
+    const target = { ...USERS[0], licence: "perpetual" as const };
+    render(<UsersTable users={[target]} onEdit={vi.fn()} onRoleChange={vi.fn()} onComp={vi.fn()} onDelete={vi.fn()} />);
+
+    expect(screen.getByRole("button", { name: COMP_BUTTON })).toBeDisabled();
   });
 
   it("calls onRoleChange when a different role is picked", async () => {

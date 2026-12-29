@@ -8,7 +8,7 @@ from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.account_deletion import delete_user_and_photos
-from app.core.billing.licence import grant_comp
+from app.core.billing.licence import grant_comp, revoke_comp
 from app.core.db import commit_or_conflict, paginate, scalar_or_404
 from app.core.security import require_admin
 from app.database import get_db_session
@@ -97,6 +97,25 @@ async def grant_user_comp(
         )
 
     grant_comp(target)
+    await db.commit()
+    await db.refresh(target)
+    return target
+
+
+@router.delete("/{user_id}/comp", response_model=UserRead)
+async def revoke_user_comp(
+    user_id: uuid.UUID,
+    db: Annotated[AsyncSession, Depends(get_db_session)],
+) -> User:
+    target = await scalar_or_404(db, select(User).where(User.id == user_id), "User not found")
+
+    if target.licence is not Licence.COMP:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Can't revoke a '{target.licence}' licence, only a gifted one",
+        )
+
+    revoke_comp(target)
     await db.commit()
     await db.refresh(target)
     return target

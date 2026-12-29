@@ -1,7 +1,7 @@
 .PHONY: dev dev-backend dev-frontend install install-root install-backend install-frontend \
 test test-backend test-frontend test-e2e test-a11y lint lint-backend lint-frontend clean \
 db-restore db-seed db-seed-deck db-revision db-upgrade db-downgrade db-history \
-redis-flush s3-wipe-diary-photos-dev terraform tunnel android android-release ios patch user
+redis-flush s3-wipe-diary-photos-dev terraform tunnel android android-release ios patch user branch
 
 DB_URL := $(shell grep -E '^DATABASE_URL=' backend/.env 2>/dev/null | cut -d'=' -f2- | sed 's/postgresql+[^:]*:/postgresql:/')
 REDIS_URL := $(shell grep -E '^REDIS_URL=' backend/.env 2>/dev/null | cut -d'=' -f2-)
@@ -201,6 +201,12 @@ android-release:
 patch:
 	@test -n "$(VER)$(AND)$(IOS)" || (echo "✗ Usage: make patch [VER=patch|minor|major] [MSG=\"description\"] [AND=patch|minor|major] [IOS=patch|minor|major] (need at least one of VER/AND/IOS)" && exit 1)
 	@cd frontend && node scripts/write-patch-note.mjs$(if $(VER), --version="$(VER)")$(if $(MSG), --message="$(MSG)")$(if $(AND), --android="$(AND)")$(if $(IOS), --ios="$(IOS)")
+
+# Creates a new branch on GitHub linked to issue number ISSUE, then checks it out. SLUG names it
+# <ISSUE>-<SLUG> (default: GitHub's name from the issue title); BASE is a pushed branch (default: main).
+branch:
+	@git fetch -q origin
+	@gh issue develop $(ISSUE) --base "$(or $(BASE),main)" --checkout$(if $(SLUG), --name "$(ISSUE)-$(SLUG)")
 
 # Changes a user's licence properties in the local DB
 user:

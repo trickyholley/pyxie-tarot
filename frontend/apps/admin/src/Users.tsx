@@ -3,6 +3,7 @@ import { Role, User, adminAPI, errorMessage } from "@pyxie/api-client";
 import { Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, toast } from "@pyxie/ui";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
+import CompDialog from "@/components/CompDialog";
 import CreateUserDialog from "@/components/CreateUserDialog";
 import DateRangeFilter, { DateRange, formatDateParam } from "@/components/DateRangeFilter";
 import DeleteUserDialog from "@/components/DeleteUserDialog";
@@ -26,6 +27,7 @@ export default function Users() {
   const [roleFilter, setRoleFilter] = useState<Role | "all">("all");
   const [dateRange, setDateRange] = useState<DateRange | undefined>();
   const [editingUser, setEditingUser] = useState<User | null>(null);
+  const [compingUser, setCompingUser] = useState<User | null>(null);
   const [roleChange, setRoleChange] = useState<{ user: User; role: Role } | null>(null);
   const [savingRole, setSavingRole] = useState(false);
 
@@ -122,6 +124,7 @@ export default function Users() {
         users={users}
         onEdit={setEditingUser}
         onRoleChange={(user, role) => setRoleChange({ user, role })}
+        onComp={setCompingUser}
         onDelete={setPendingDelete}
       />
 
@@ -133,6 +136,15 @@ export default function Users() {
         onSaved={(updated) => {
           setUsers((prev) => prev.map((u) => (u.id === updated.id ? updated : u)));
           setEditingUser(null);
+        }}
+      />
+
+      <CompDialog
+        user={compingUser}
+        onOpenChange={(open) => !open && setCompingUser(null)}
+        onSaved={(updated) => {
+          setUsers((prev) => prev.map((u) => (u.id === updated.id ? updated : u)));
+          setCompingUser(null);
         }}
       />
 

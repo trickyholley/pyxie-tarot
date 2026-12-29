@@ -14,6 +14,7 @@ import {
 import { Pencil } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import TruncatedText from "@/components/TruncatedText";
+import { maxTableHeight } from "@/lib/useAdminList";
 
 interface DeckCardsTableProps {
   cards: DeckCard[];
@@ -23,7 +24,7 @@ interface DeckCardsTableProps {
 export default function DeckCardsTable({ cards, onEdit }: DeckCardsTableProps) {
   const { t } = useTranslation("decks");
   return (
-    <div className="h-[min(65rem,calc(100vh-14rem))] overflow-y-auto *:data-[slot=table-container]:overflow-visible">
+    <div className="overflow-y-auto *:data-[slot=table-container]:overflow-visible" style={{ height: maxTableHeight }}>
       <Table className="table-fixed">
         <TableHeader className="sticky top-0 z-10 bg-background">
           <TableRow className="bg-muted hover:bg-muted">

@@ -1,4 +1,9 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+from datetime import UTC, datetime, timedelta
+
+import pytest
+
+from app.schemas.user import Licence
 
 
 async def test_non_admin_gets_403(client, make_user, auth_headers):
@@ -130,3 +135,54 @@ async def test_list_users_role_filter(client, make_admin, make_user, auth_header
     body = response.json()
     assert body["total"] == 1
     assert body["items"][0]["id"] == str(other_admin.id)
+
+
+@pytest.mark.parametrize("licence", [Licence.NONE, Licence.SUBSCRIPTION])
+async def test_grant_comp_succeeds(client, make_admin, make_user, auth_headers, licence):
+    admin = await make_admin()
+    user = await make_user(licence=licence)
+
+    response = await client.post(f"/api/v1/admin/users/{user.id}/comp", headers=auth_headers(admin))
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["licence"] == Licence.COMP
+    assert body["licence_is_active"]
+    assert body["arcana_step"] >= 1
+
+
+@pytest.mark.parametrize("licence", [Licence.PERPETUAL, Licence.COMP])
+async def test_grant_comp_rejected_for_permanent_licence(client, make_admin, make_user, auth_headers, licence):
+    admin = await make_admin()
+    user = await make_user(licence=licence)
+
+    response = await client.post(f"/api/v1/admin/users/{user.id}/comp", headers=auth_headers(admin))
+
+    assert response.status_code == 400
+
+
+async def test_revoke_comp_keeps_arcana_progress(client, make_admin, make_user, auth_headers):
+    admin = await make_admin()
+    user = await make_user(
+        licence=Licence.COMP, arcana_months_banked=3, arcana_anchor_at=datetime.now(UTC) - timedelta(days=70)
+    )
+
+    response = await client.delete(f"/api/v1/admin/users/{user.id}/comp", headers=auth_headers(admin))
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["licence"] == Licence.NONE
+    assert not body["licence_is_active"]
+    assert body["arcana_step"] == 5
+    assert user.arcana_anchor_at is None
+
+
+@pytest.mark.parametrize("licence", [Licence.NONE, Licence.SUBSCRIPTION, Licence.PERPETUAL])
+async def test_revoke_comp_rejected_for_non_comp_licence(client, make_admin, make_user, auth_headers, licence):
+    admin = await make_admin()
+    user = await make_user(licence=licence)
+
+    response = await client.delete(f"/api/v1/admin/users/{user.id}/comp", headers=auth_headers(admin))
+
+    assert response.status_code == 400
+    assert user.licence is licence

@@ -179,3 +179,18 @@ async def test_refund_never_touches_a_comp_licence(client, make_user, db_session
     row = await user_row(db_session, user.id)
     assert row.licence is Licence.COMP
     assert row.arcana_step == 4
+
+
+async def test_comp_survives_the_old_subscription_renewing_then_ending(
+    client, make_admin, make_user, auth_headers, db_session
+):
+    admin = await make_admin()
+    user = await make_user(**app_store_subscriber())
+    await client.post(f"/api/v1/admin/users/{user.id}/comp", headers=auth_headers(admin))
+
+    for event_type in ("RENEWAL", "EXPIRATION"):
+        response = await post_event(client, revenuecat_event(event_type, user.id))
+
+        assert response.is_success
+        row = await user_row(db_session, user.id)
+        assert row.licence is Licence.COMP

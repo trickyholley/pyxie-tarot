@@ -7,7 +7,8 @@ import pytest
 from sqlalchemy import select
 
 from app.config import settings
-from app.core.billing.revenuecat_sync import LICENCE_ENTITLEMENT, fetch_customer
+from app.core.billing.revenuecat import LICENCE_ENTITLEMENT
+from app.core.billing.revenuecat.sync import fetch_customer
 from app.models.billing_event import BillingEvent
 from app.schemas.user import Licence, LicenceSource
 from tests.factories import user_row
@@ -53,7 +54,7 @@ def revenuecat_customer(monkeypatch):
         async def fake_fetch(app_user_id: str) -> dict:
             return {"subscriptions": list(subscriptions), "purchases": list(purchases)}
 
-        monkeypatch.setattr("app.core.billing.revenuecat_sync.fetch_customer", fake_fetch)
+        monkeypatch.setattr("app.core.billing.revenuecat.sync.fetch_customer", fake_fetch)
 
     return use
 
@@ -196,7 +197,7 @@ async def test_sync_extends_the_backing_subscription(client, make_user, auth_hea
         (
             {
                 "licence": Licence.SUBSCRIPTION,
-                "licence_source": LicenceSource.GUMROAD,
+                "licence_source": LicenceSource.PLAY_STORE,
                 "licence_expires_at": datetime.now(UTC) + timedelta(days=10),
             },
             {"subscriptions": [subscription()]},

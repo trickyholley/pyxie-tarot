@@ -12,18 +12,17 @@ import {
   TheWorldIcon,
 } from "@pyxie/ui";
 import { CreditCardCheck, CreditCardPlus, HandHeart, type LucideIcon } from "lucide-react";
-import { Fragment, useState, type ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import StoreDisclosure from "@/components/StoreDisclosure";
 import SubscriptionManageAction from "@/components/SubscriptionManageAction";
-import SupporterRedirectDialog from "@/components/SupporterRedirectDialog";
 import SupporterStepHeader from "@/components/SupporterStepHeader";
 import SupporterTierCard from "@/components/SupporterTierCard";
-import { CheckoutChannel, checkoutChannel, SubscriptionManager, subscriptionManager } from "@/lib/billingChannel";
+import { SubscriptionManager, subscriptionManager } from "@/lib/billingChannel";
 import { useBillingReturnContext } from "@/lib/BillingReturnContext";
-import { buildCheckoutUrl } from "@/lib/gumroadUrl";
 import { useHeader } from "@/lib/header.tsx";
 import { AppRoute } from "@/lib/routes.ts";
+import { isStoreBillingAvailable } from "@/lib/storeBilling";
 import { useReturnTo } from "@/lib/useReturnTo.ts";
 import { useStoreBilling } from "@/lib/useStoreBilling";
 import { useSubscriptionPlatform } from "@/lib/useSubscriptionPlatform";
@@ -33,17 +32,10 @@ export default function SupporterSettings() {
   const returnTo = useReturnTo(AppRoute.Settings);
   useHeader({ title: t("supporter.title"), backTo: returnTo, icon: HandHeart });
   const { user } = useAuth();
-  const [checkoutPath, setCheckoutPath] = useState<SupportPath | null>(null);
   const { beginCheckout } = useBillingReturnContext();
-  const channel = checkoutChannel();
-  const store = useStoreBilling(channel === CheckoutChannel.STORE);
+  const hasStoreBilling = isStoreBillingAvailable();
+  const store = useStoreBilling(hasStoreBilling);
   const subscriptionPlatform = useSubscriptionPlatform();
-
-  const confirmCheckout = () => {
-    if (!user || checkoutPath === null) return;
-    beginCheckout(user);
-    setCheckoutPath(null);
-  };
 
   if (!user) return null;
 
@@ -52,29 +44,23 @@ export default function SupporterSettings() {
   const isComplete = isPermanentLicence || isMaxStep;
   const isSubscribed = user.licence === Licence.SUBSCRIPTION;
 
-  const prices =
-    channel === CheckoutChannel.STORE
-      ? store.prices
-      : {
-          monthly: t("supporter.monthly.price"),
-          perpetual: t("supporter.perpetual.price"),
-          perpetualWas: t("supporter.perpetual.priceWas"),
-        };
+  const prices = hasStoreBilling
+    ? store.prices
+    : {
+        monthly: t("supporter.monthly.price"),
+        perpetual: t("supporter.perpetual.price"),
+        perpetualWas: t("supporter.perpetual.priceWas"),
+      };
   const stillSubscribedWarning = isSubscribed
-    ? t("supporter.redirect.stillSubscribedWarning", subscriptionPlatform(user.licence_source))
+    ? t("supporter.stillSubscribedWarning", subscriptionPlatform(user.licence_source))
     : undefined;
 
-  const checkoutButton = (path: SupportPath, label: string, Icon: LucideIcon) =>
-    channel !== null && (
-      <Button
-        type="button"
-        disabled={channel === CheckoutChannel.STORE && !store.ready}
-        onClick={() => (channel === CheckoutChannel.STORE ? void store.purchase(path) : setCheckoutPath(path))}
-      >
-        {label}
-        <Icon data-icon="inline-end" />
-      </Button>
-    );
+  const checkoutButton = (path: SupportPath, label: string, Icon: LucideIcon) => (
+    <Button type="button" disabled={!store.ready} onClick={() => void store.purchase(path)}>
+      {label}
+      <Icon data-icon="inline-end" />
+    </Button>
+  );
 
   let monthlyFooter;
 
@@ -112,7 +98,7 @@ export default function SupporterSettings() {
         <SubscriptionManageAction source={user.licence_source} onNavigate={() => beginCheckout(user)} />
       );
   } else {
-    monthlyFooter = checkoutButton("monthly", t("supporter.monthly.subscribe"), CreditCardPlus);
+    monthlyFooter = hasStoreBilling && checkoutButton("monthly", t("supporter.monthly.subscribe"), CreditCardPlus);
   }
 
   let monthlyCurrentLabel;
@@ -143,11 +129,10 @@ export default function SupporterSettings() {
       blurb={t("supporter.perpetual.blurb")}
       currentLabel={perpetualLabel}
       footer={
-        !isComplete && (
+        !isComplete &&
+        hasStoreBilling && (
           <>
-            {channel === CheckoutChannel.STORE && stillSubscribedWarning && (
-              <p className="text-xs font-bold text-destructive">{stillSubscribedWarning}</p>
-            )}
+            {stillSubscribedWarning && <p className="text-xs font-bold text-destructive">{stillSubscribedWarning}</p>}
             {checkoutButton("perpetual", t("supporter.perpetual.buy"), CreditCardCheck)}
           </>
         )
@@ -157,15 +142,6 @@ export default function SupporterSettings() {
 
   return (
     <div className="p-4">
-      {channel === CheckoutChannel.GUMROAD && (
-        <SupporterRedirectDialog
-          open={checkoutPath !== null}
-          checkoutUrl={checkoutPath === null ? undefined : buildCheckoutUrl(checkoutPath, user)}
-          onConfirm={confirmCheckout}
-          onOpenChange={(open) => !open && setCheckoutPath(null)}
-          warning={checkoutPath === "perpetual" ? stillSubscribedWarning : undefined}
-        />
-      )}
       <Card className="w-full">
         <CardHeader>
           <SupporterStepHeader user={user} />
@@ -184,7 +160,7 @@ export default function SupporterSettings() {
           <div className="flex flex-col gap-3">
             {isPermanentLicence ? [perpetualCard, monthlyCard] : [monthlyCard, perpetualCard]}
           </div>
-          {channel === CheckoutChannel.STORE && (
+          {hasStoreBilling && (
             <StoreDisclosure error={store.error} notice={store.notice} onRestore={() => void store.restore()} />
           )}
         </CardContent>

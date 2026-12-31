@@ -93,11 +93,10 @@ dev-backend:
 	@echo "Starting backend development server..."
 	@cd backend && make dev
 
-# Exposes the backend to Gumroad's webhook (issue #79) - forwards to its port so a throwaway dev
-# Gumroad account's Ping URL (see backend/.env.example) can reach it. Needs `ngrok` installed and a
-# free ngrok account's authtoken set up once via `ngrok config add-authtoken <token>`. The printed
-# URL changes each run unless you've claimed a static domain on your ngrok account - update the dev
-# account's Ping URL to match whenever it does.
+# Exposes the backend to RevenueCat's webhook for sandbox testing - point the project's webhook URL
+# at the printed URL. Needs `ngrok` installed and a free ngrok account's authtoken set up once via
+# `ngrok config add-authtoken <token>`. The printed URL changes each run unless you've claimed a
+# static domain on your ngrok account.
 tunnel:
 	@ngrok http 8000
 

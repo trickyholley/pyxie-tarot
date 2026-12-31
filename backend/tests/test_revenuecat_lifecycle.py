@@ -4,7 +4,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from app.core.billing.revenuecat import PERPETUAL_PRODUCT_ID
-from app.schemas.tarot import MAX_ARCANA_STEP
+from app.schemas.tarot import MAX_ARCANA_STEP, TarotCard
 from app.schemas.user import Licence, LicenceSource
 from tests.factories import user_row
 from tests.revenuecat_helpers import SUBSCRIPTION_ID, TRANSACTION_ID, milliseconds, post_event, revenuecat_event
@@ -75,6 +75,33 @@ async def test_expiration_older_than_the_current_expiry_is_ignored(client, make_
     row = await user_row(db_session, user.id)
     assert row.licence is Licence.SUBSCRIPTION
     assert row.app_store_subscription_id == SUBSCRIPTION_ID
+
+
+async def test_renewal_reaching_the_world_settles_to_perpetual(client, make_user, db_session):
+    user = await make_user(**app_store_subscriber(arcana_months_banked=MAX_ARCANA_STEP, arcana_anchor_at=None))
+
+    await post_event(client, revenuecat_event("RENEWAL", user.id))
+
+    row = await user_row(db_session, user.id)
+    assert row.licence is Licence.PERPETUAL
+    assert row.licence_expires_at is None
+    assert row.arcana is TarotCard.THE_WORLD
+
+
+async def test_expiration_that_completes_the_journey_still_grants_perpetual(client, make_user, db_session):
+    expires_at = datetime.now(UTC).replace(microsecond=0) - timedelta(minutes=1)
+    user = await make_user(
+        **app_store_subscriber(
+            licence_expires_at=expires_at, arcana_months_banked=MAX_ARCANA_STEP, arcana_anchor_at=None
+        )
+    )
+
+    await post_event(client, revenuecat_event("EXPIRATION", user.id, expiration_at_ms=milliseconds(expires_at)))
+
+    row = await user_row(db_session, user.id)
+    assert row.licence is Licence.PERPETUAL
+    assert row.licence_expires_at is None
+    assert row.arcana is TarotCard.THE_WORLD
 
 
 async def test_subscription_refund_takes_back_the_refunded_month(client, make_user, db_session):

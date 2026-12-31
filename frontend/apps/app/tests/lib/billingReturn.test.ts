@@ -13,7 +13,7 @@ describe("billingOutcome", () => {
     expect(billingOutcome(noLicence, makeTestUser({ licence: Licence.SUBSCRIPTION }))).toBe("subscribed");
   });
 
-  // The case that made `cancels` necessary: Gumroad leaves a cancelled-at-period-end subscription
+  // The case that made `cancels` necessary: a store leaves a cancelled-at-period-end subscription
   // reading as an active licence until the period ends, so licence alone can't reveal the pending cancel.
   it("reports a cancel-at-period-end even though the licence is unchanged", () => {
     const after = makeTestUser({ licence: Licence.SUBSCRIPTION, licence_cancels_at_period_end: true });
@@ -41,7 +41,7 @@ describe("billingOutcome", () => {
 
   // While the webhook is still in flight the user reads exactly as it did before, which must not be
   // mistaken for "they changed nothing" - the caller retries on null.
-  it("stays silent while a cancellation is still only known to Gumroad", () => {
+  it("stays silent while a cancellation is still only known to the store", () => {
     const after = makeTestUser({ licence: Licence.SUBSCRIPTION, licence_cancels_at_period_end: false });
     expect(billingOutcome(subscribed, after)).toBeNull();
   });

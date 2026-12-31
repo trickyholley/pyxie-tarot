@@ -19,7 +19,7 @@ export interface BillingSnapshot {
   takenAt: number;
 }
 
-// Save to sessionStorage so the app responds to a user who navigates off to Gumroad correctly
+// Save to sessionStorage so the app responds to a user who navigates off correctly
 // which refreshes the app and loses state
 const SNAPSHOT_KEY = "pyxie:billing-snapshot";
 

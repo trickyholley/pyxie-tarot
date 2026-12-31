@@ -31,6 +31,12 @@ async def test_webhook_is_unavailable_until_configured(client, make_user, monkey
     assert response.status_code == 503
 
 
+async def test_webhook_ignores_unknown_user(client):
+    response = await post_event(client, revenuecat_event("INITIAL_PURCHASE", "00000000-0000-0000-0000-000000000000"))
+
+    assert response.status_code == 204
+
+
 async def test_initial_purchase_starts_an_app_store_subscription(client, make_user, db_session):
     user = await make_user()
     expires_at = datetime.now(UTC).replace(microsecond=0) + timedelta(days=30)
@@ -82,13 +88,13 @@ async def test_perpetual_purchase_grants_a_perpetual_licence(client, make_user, 
 
 
 async def test_subscription_on_a_permanent_licence_is_flagged_redundant(client, make_user, db_session):
-    user = await make_user(licence=Licence.PERPETUAL, licence_source=LicenceSource.GUMROAD)
+    user = await make_user(licence=Licence.PERPETUAL, licence_source=LicenceSource.PLAY_STORE)
 
     await post_event(client, revenuecat_event("INITIAL_PURCHASE", user.id))
 
     row = await user_row(db_session, user.id)
     assert row.licence is Licence.PERPETUAL
-    assert row.licence_source is LicenceSource.GUMROAD
+    assert row.licence_source is LicenceSource.PLAY_STORE
     assert row.redundant_subscription_sources == [LicenceSource.APP_STORE]
 
 

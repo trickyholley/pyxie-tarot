@@ -20,7 +20,6 @@ export const Licence = {
 export type Licence = (typeof Licence)[keyof typeof Licence];
 
 export const LicenceSource = {
-  GUMROAD: "gumroad",
   APP_STORE: "app_store",
   PLAY_STORE: "play_store",
 } as const;

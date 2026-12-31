@@ -6,18 +6,9 @@ model built to survive a missed webhook: every derived property below reads from
 "now" rather than trusting a webhook to have already applied its effect, so a webhook that never
 arrives just means access lapses on schedule instead of staying open or closing early.
 
-Two properties carry non-obvious reasoning worth stating once here rather than at each read site:
-
-- `licence_is_active` treats reaching the World (`arcana_step >= MAX_ARCANA_STEP`) as active even
-  before `licence` has been flipped to `perpetual`. A fixed-length Gumroad membership has no further
-  renewal to trigger that flip if its own `subscription_ended` ping is missed, unlike an ordinary lapse
-  (which self-heals via `licence_expires_at` passing on its own).
-- `redundant_subscription_sources` is deliberately conservative: `gumroad_subscription_id` is never cleared,
-  so it can also fire for a subscription that already ended correctly on its own (a single, never-lapsed
-  walk to the World ends exactly when its membership does). That false positive costs a wasted check; the
-  false negative it avoids - a resubscribe after banking progress reaches the World on *its* subscription's
-  Nth charge, not the 21st, since Gumroad's own countdown doesn't know about months banked from a prior
-  one - would cost real, silent, ongoing charges instead.
+`licence_is_active` treats reaching the World (`arcana_step >= MAX_ARCANA_STEP`) as active even
+before `licence` has been flipped to `perpetual`, so a missed renewal or expiration webhook can't take
+away a licence the journey has already earned.
 """
 
 from datetime import UTC, datetime, timedelta
@@ -72,8 +63,6 @@ class User(TimestampedModel):
     licence_cancels_at_period_end: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default="false")
     arcana_months_banked: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")
     arcana_anchor_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
-    # Which Gumroad subscription currently backs the stretch above, if any.
-    gumroad_subscription_id: Mapped[str | None] = mapped_column(Text)
     app_store_subscription_id: Mapped[str | None] = mapped_column(Text)
     play_store_subscription_id: Mapped[str | None] = mapped_column(Text)
     perpetual_purchase_id: Mapped[str | None] = mapped_column(Text)
@@ -139,12 +128,13 @@ class User(TimestampedModel):
         still be billing even though the licence is already permanent."""
         if not self.licence_is_permanent:
             return []
-        recorded = {
-            LicenceSource.GUMROAD: self.gumroad_subscription_id,
-            LicenceSource.APP_STORE: self.app_store_subscription_id,
-            LicenceSource.PLAY_STORE: self.play_store_subscription_id,
-        }
-        return [source for source, subscription_id in recorded.items() if subscription_id is not None]
+        return [source for source in LicenceSource if self.subscription_id(source) is not None]
+
+    def subscription_id(self, source: LicenceSource) -> str | None:
+        return getattr(self, f"{source}_subscription_id")
+
+    def set_subscription_id(self, source: LicenceSource, subscription_id: str | None) -> None:
+        setattr(self, f"{source}_subscription_id", subscription_id)
 
     @property
     def licence_is_permanent(self) -> bool:

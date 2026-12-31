@@ -4,7 +4,6 @@ import { Button } from "@pyxie/ui";
 import { ExternalLink } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { SubscriptionManager, subscriptionManager } from "@/lib/billingChannel";
-import { GUMROAD_LIBRARY_URL, gumroadLinkProps } from "@/lib/gumroadUrl";
 import { STORE_SUBSCRIPTIONS_URLS } from "@/lib/storeBilling";
 import { useSubscriptionPlatform } from "@/lib/useSubscriptionPlatform";
 
@@ -17,14 +16,9 @@ export default function SubscriptionManageAction({ source, onNavigate }: Subscri
   const { t } = useTranslation("settings");
   const subscriptionPlatform = useSubscriptionPlatform();
   const manager = subscriptionManager(source);
-  if (manager === SubscriptionManager.ELSEWHERE) return null;
+  if (!source || manager === SubscriptionManager.ELSEWHERE) return null;
 
-  const link =
-    manager === SubscriptionManager.GUMROAD ? (
-      <a {...gumroadLinkProps(GUMROAD_LIBRARY_URL, onNavigate)} />
-    ) : (
-      <a href={source ? STORE_SUBSCRIPTIONS_URLS[source] : undefined} onClick={onNavigate} />
-    );
+  const link = <a href={STORE_SUBSCRIPTIONS_URLS[source]} onClick={onNavigate} />;
 
   return (
     <Button type="button" variant="outline" size="sm" nativeButton={false} render={link}>

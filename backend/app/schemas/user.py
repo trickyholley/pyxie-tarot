@@ -30,7 +30,6 @@ class Licence(enum.StrEnum):
 
 
 class LicenceSource(enum.StrEnum):
-    GUMROAD = "gumroad"
     APP_STORE = "app_store"
     PLAY_STORE = "play_store"
 

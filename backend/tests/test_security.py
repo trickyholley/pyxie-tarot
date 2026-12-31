@@ -58,7 +58,7 @@ def test_decode_token_signed_with_wrong_key_raises_401():
 
 @pytest.mark.filterwarnings("ignore::jwt.warnings.InsecureKeyLengthWarning")
 @pytest.mark.parametrize(("algorithm", "key"), [("none", None), ("HS512", settings.SECRET_KEY)])
-def test_todo_decode_algorithm(algorithm: str, key: str | None):
+def test_decode_token_with_disallowed_algorithm_raises_401(algorithm: str, key: str | None):
     payload = jwt.decode(create_access_token(subject="user-123"), options={"verify_signature": False})
     with pytest.raises(HTTPException) as exc_info:
         decode_access_token(jwt.encode(payload, key, algorithm=algorithm))

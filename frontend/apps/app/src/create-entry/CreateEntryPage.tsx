@@ -2,7 +2,7 @@
 import { DiaryEntry, EntryCard, Spread, diaryEntriesAPI } from "@pyxie/api-client";
 import { useLoading } from "@pyxie/providers";
 import { getDisplayPositions } from "@pyxie/ui";
-import { Sparkles } from "lucide-react";
+import { MirrorRound } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router";
@@ -72,7 +72,7 @@ export default function CreateEntryPage() {
 
   const saveToDiary = type !== "free";
   const [step, setStep] = useState<Step>("type");
-  useHeader({ title: t(`stepTitles.${step}`), icon: Sparkles });
+  useHeader({ title: t(`stepTitles.${step}`), icon: MirrorRound });
   const [review, setReview] = useState<Review | null>(null);
   const [draftEntryId, setDraftEntryId] = useState<string | null>(null);
   const [intention, setIntention] = useState("");

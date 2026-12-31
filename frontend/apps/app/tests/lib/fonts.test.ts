@@ -13,6 +13,9 @@ const bundledFamilies = Object.keys(dependencies)
     return css.match(/font-family:\s*['"]([^'"]+)['"]/)?.[1];
   });
 
-it.each(FONT_OPTIONS.filter(({ name }) => name !== SYSTEM_FONT_NAME))("TODO: $name", ({ stack }) => {
-  expect(bundledFamilies).toContain(stack.match(/^"([^"]+)"/)?.[1]);
-});
+it.each(FONT_OPTIONS.filter(({ name }) => name !== SYSTEM_FONT_NAME))(
+  "$name's stack starts with a bundled font family",
+  ({ stack }) => {
+    expect(bundledFamilies).toContain(stack.match(/^"([^"]+)"/)?.[1]);
+  },
+);

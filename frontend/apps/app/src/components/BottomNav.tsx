@@ -2,7 +2,7 @@
 import { DEFAULT_THEME } from "@pyxie/api-client";
 import { ThemeContext } from "@pyxie/providers";
 import { cn } from "@pyxie/ui";
-import { BookHeart, Home, Layers, Settings, Sparkles } from "lucide-react";
+import { BookHeart, Home, Layers, MirrorRound, Settings } from "lucide-react";
 import { useContext } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router";
@@ -21,7 +21,7 @@ export default function BottomNav() {
     {
       to: AppRoute.Reading,
       label: t("nav.reading"),
-      icon: Sparkles,
+      icon: MirrorRound,
       isActive: (path: string) => path.startsWith(AppRoute.Reading),
     },
     {

@@ -8,13 +8,14 @@ exclude: ^frontend/apps/app/(ios|android)/
 
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v5.0.0
+    rev: v6.0.0
     hooks:
       - id: trailing-whitespace
         require_serial: true
       - id: end-of-file-fixer
         require_serial: true
       - id: check-yaml
+        args: [ --allow-multiple-documents ]
       - id: check-json
       - id: check-added-large-files
 

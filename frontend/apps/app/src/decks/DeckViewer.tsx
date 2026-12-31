@@ -4,7 +4,7 @@ import { useLoading } from "@pyxie/providers";
 import { CardMeaningDialog } from "@pyxie/ui";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useParams } from "react-router-dom";
+import { useParams } from "react-router";
 import { useHeader } from "@/lib/header.tsx";
 import { AppRoute } from "@/lib/routes.ts";
 import DeckCardPicker from "./DeckCardPicker";

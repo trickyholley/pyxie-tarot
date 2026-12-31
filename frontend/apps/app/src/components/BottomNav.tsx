@@ -5,7 +5,7 @@ import { cn } from "@pyxie/ui";
 import { BookHeart, Home, Layers, Settings, Sparkles } from "lucide-react";
 import { useContext } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router";
 import { PALLET_PRIDE, prideIconProps } from "@/lib/palletPride.ts";
 import { AppRoute } from "@/lib/routes.ts";
 

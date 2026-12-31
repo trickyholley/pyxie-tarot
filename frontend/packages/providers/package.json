@@ -6,7 +6,7 @@
   "types": "src/index.ts",
   "dependencies": {
     "@pyxie/api-client": "workspace:*",
-    "react-router-dom": "^7.18.8"
+    "react-router": "^8.5.5"
   },
   "devDependencies": {
     "@capacitor/core": "^8.7.2",

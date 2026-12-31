@@ -2,7 +2,7 @@
 import { useAuth } from "@pyxie/providers";
 import { makeTestUser, mockAuthValue } from "@pyxie/providers/src/testUtils.ts";
 import { render, screen } from "@testing-library/react";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useSplashPhase } from "../src/lib/splashHold";
 import RedirectIfAuthed from "../src/RedirectIfAuthed";

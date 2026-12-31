@@ -16,7 +16,7 @@ import {
 import { InfoIcon, Lock, Mail, OctagonXIcon, Send, Trash2, User } from "lucide-react";
 import { type SubmitEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import DeleteAccountDialog from "@/components/DeleteAccountDialog.tsx";
 import { useHeader } from "@/lib/header.tsx";
 import { AppRoute } from "@/lib/routes.ts";

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { useLocation } from "react-router-dom";
+import { useLocation } from "react-router";
 import { AppRoute } from "./routes.ts";
 
 /** Route a page was reached from via `navigate(..., { state: { returnTo } })`, else `fallback`. */

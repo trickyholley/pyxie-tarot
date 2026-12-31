@@ -2,7 +2,7 @@
 import { useAuth } from "@pyxie/providers";
 import { Button, Logo, NavigationMenu, NavigationMenuItem, NavigationMenuLink, NavigationMenuList } from "@pyxie/ui";
 import { useTranslation } from "react-i18next";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router";
 import ThemeToggle from "@/components/ThemeToggle.tsx";
 import { AdminRoute } from "@/lib/routes.ts";
 

@@ -5,7 +5,7 @@ import type { ComponentProps } from "react";
 import { LoadingProvider, useAuth } from "@pyxie/providers";
 import { makeTestUser, mockAuthValue } from "@pyxie/providers/src/testUtils.ts";
 import { render } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter } from "react-router";
 import { vi } from "vitest";
 import { BillingReturnProvider } from "@/lib/BillingReturnContext";
 import { type HeaderConfig, HeaderContext } from "@/lib/header.tsx";

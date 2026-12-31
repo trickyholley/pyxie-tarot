@@ -5,7 +5,7 @@ import { Button, cn } from "@pyxie/ui";
 import { ArrowLeft } from "lucide-react";
 import { useContext } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import type { HeaderConfig } from "@/lib/header.tsx";
 import { PALLET_PRIDE, PRIDE_GRADIENT } from "@/lib/palletPride.ts";
 

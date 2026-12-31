@@ -3,7 +3,7 @@ import "@/i18n";
 import { authAPI } from "@pyxie/api-client";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 import ResetPassword from "../src/ResetPassword";
 

@@ -6,7 +6,7 @@ import { LoadingProvider, useAuth } from "@pyxie/providers";
 import { makeTestUser, mockAuthValue } from "@pyxie/providers/src/testUtils.ts";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { createRoutesStub } from "react-router-dom";
+import { createRoutesStub } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import CreateEntryPage from "../../src/create-entry/CreateEntryPage";
 import { makeDeckCard, SYSTEM_DECK } from "../fixtures";

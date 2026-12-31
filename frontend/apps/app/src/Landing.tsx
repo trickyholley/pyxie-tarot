@@ -2,7 +2,7 @@
 import { Button, Card, CardContent, Logo } from "@ui/components";
 import { LogIn, Sparkles } from "lucide-react";
 import { Trans, useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import screenshot from "@/assets/pyxie-screenshot.jpg";
 import { AppRoute } from "@/lib/routes.ts";
 

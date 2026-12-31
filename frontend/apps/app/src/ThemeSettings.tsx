@@ -30,7 +30,7 @@ import {
 } from "@pyxie/ui";
 import { ALargeSmall, GlassWater, Paintbrush, Palette, Pencil } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import FontPicker from "@/components/FontPicker.tsx";
 import ThemePreview from "@/components/ThemePreview.tsx";
 import { useHeader } from "@/lib/header.tsx";

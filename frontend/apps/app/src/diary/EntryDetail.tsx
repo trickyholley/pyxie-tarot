@@ -12,7 +12,7 @@ import {
 } from "@pyxie/ui";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router";
 import EntryReview from "@/create-entry/EntryReview";
 import IntentionNote from "@/create-entry/IntentionNote";
 import ReadingComplete from "@/create-entry/ReadingComplete";

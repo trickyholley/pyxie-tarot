@@ -2,7 +2,7 @@
 import { Button } from "@pyxie/ui";
 import { EyeOff, RotateCcw, ScrollText } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { AppRoute } from "@/lib/routes.ts";
 import { storeLicenceSource } from "@/lib/storeBilling";
 import { useSubscriptionPlatform } from "@/lib/useSubscriptionPlatform";

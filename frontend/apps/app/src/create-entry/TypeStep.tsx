@@ -4,7 +4,7 @@ import { Button, Card, CardContent, cn, SegmentedControl, Separator } from "@pyx
 import { ArrowRight, Eye, Sun, Zap } from "lucide-react";
 import { type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import { diaryEntryPath } from "@/lib/routes.ts";
 import SettingGroup from "./SettingGroup";
 import SpreadPicker, { CanvasType, PickerSelection, SelectionMode } from "./SpreadPicker";

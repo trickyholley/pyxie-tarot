@@ -21,7 +21,7 @@ import {
 import { Eye, Hand, Image, LayoutTemplate, Play, Shuffle, SlidersHorizontal } from "lucide-react";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router";
 import { AppRoute } from "@/lib/routes.ts";
 import { useAsyncData } from "@/lib/useAsyncData.ts";
 import { drawCards } from "./drawCards";

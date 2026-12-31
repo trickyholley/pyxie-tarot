@@ -5,7 +5,7 @@ import { Button, Card, CardContent } from "@pyxie/ui";
 import { LayoutTemplate, Pencil, Plus, Trash2 } from "lucide-react";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import DeleteSpreadDialog from "@/components/DeleteSpreadDialog.tsx";
 import { useHeader } from "@/lib/header.tsx";
 import { AppRoute, spreadEditPath } from "@/lib/routes.ts";

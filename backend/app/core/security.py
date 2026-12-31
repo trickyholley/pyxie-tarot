@@ -5,10 +5,9 @@ import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Annotated, Any
 
+import jwt
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
-from jose import ExpiredSignatureError, JWTError, jwt
-from jose.exceptions import JWKError
 from pwdlib import PasswordHash
 from pwdlib.hashers.argon2 import Argon2Hasher
 from sqlalchemy import select, update
@@ -21,9 +20,6 @@ from app.models.refresh_token import RefreshToken
 from app.models.user import Role, User
 from app.schemas.user import ClientType
 
-# HS256 only — don't switch to RS256/ES256 without addressing GHSA-wj6h-64fc-37mp first
-# (python-ecdsa Minerva timing attack, has no upstream fix; dismissed as inapplicable
-# only because signing here never touches an elliptic curve)
 ALGORITHM = "HS256"
 password_hash = PasswordHash((Argon2Hasher(),))
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="auth/token")
@@ -83,13 +79,13 @@ def decode_access_token(token: str) -> dict:
             algorithms=[ALGORITHM],
         )
         return payload
-    except ExpiredSignatureError as err:
+    except jwt.ExpiredSignatureError as err:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Token has expired",
             headers={"WWW-Authenticate": "Bearer"},
         ) from err
-    except (JWTError, JWKError) as err:
+    except jwt.PyJWTError as err:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Could not validate credentials",

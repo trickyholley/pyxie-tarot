@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { useAuth } from "@pyxie/providers";
 import { Button, Card, CardContent } from "@pyxie/ui";
-import { Home as HomeIcon, Sparkles } from "lucide-react";
+import { Home as HomeIcon, MirrorRound } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import WelcomeModal from "@/components/WelcomeModal.tsx";
@@ -19,7 +19,7 @@ export default function Home() {
         <CardContent className="flex flex-col items-center gap-4 text-center">
           <p className="text-muted-foreground">{t("greeting", { username: user?.username })}</p>
           <Button nativeButton={false} render={<Link to={AppRoute.Reading} />}>
-            <Sparkles data-icon="inline-start" />
+            <MirrorRound data-icon="inline-start" />
             {t("startReading")}
           </Button>
         </CardContent>

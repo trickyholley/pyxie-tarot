@@ -43,7 +43,7 @@ export interface FontOption {
 // instead - this is just the fast, bundled, no-network quick-pick shortlist now.
 export const FONT_OPTIONS: FontOption[] = [
   { name: DEFAULT_FONT, stack: `"Spectral", ${SYSTEM_SANS_FALLBACK}` },
-  { name: "Lexend", stack: `"Lexend", ${SYSTEM_SANS_FALLBACK}`, dyslexiaFriendly: true },
+  { name: "Lexend", stack: `"Lexend Variable", ${SYSTEM_SANS_FALLBACK}`, dyslexiaFriendly: true },
   { name: "Patrick Hand", stack: `"Patrick Hand", ${SYSTEM_SANS_FALLBACK}` },
   // Latin coverage is limited - it's an Arabic-script specialist face, included as-is per the
   // programmer's pick rather than second-guessed here.

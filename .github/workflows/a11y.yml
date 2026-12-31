@@ -39,7 +39,7 @@ jobs:
     # protection on "axe WCAG A/AA (apps/app)"), unlike e2e.yml, which isn't a deploy gate yet.
     services:
       postgres:
-        image: postgres:16
+        image: postgres:18
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
@@ -50,7 +50,7 @@ jobs:
           --health-timeout 5s
           --health-retries 5
       redis:
-        image: redis:7
+        image: redis:8
         options: >-
           --health-cmd "redis-cli ping"
           --health-interval 10s

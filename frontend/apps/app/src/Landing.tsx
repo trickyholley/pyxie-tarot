@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { Button, Card, CardContent, Logo } from "@ui/components";
-import { LogIn, Sparkles } from "lucide-react";
+import { LogIn, MirrorRound } from "lucide-react";
 import { Trans, useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import screenshot from "@/assets/pyxie-screenshot.jpg";
@@ -28,7 +28,7 @@ export default function Landing() {
             nativeButton={false}
             render={<Link to={AppRoute.Root} />}
           >
-            <Sparkles data-icon="inline-start" />
+            <MirrorRound data-icon="inline-start" />
             <span className="line-through">{t("landing.tryQuickSpread")}</span> {t("landing.comingSoon")}
           </Button>
           <Button className="w-64" nativeButton={false} render={<Link to={AppRoute.Login} />}>

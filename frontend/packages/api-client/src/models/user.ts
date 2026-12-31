@@ -22,6 +22,7 @@ export type Licence = (typeof Licence)[keyof typeof Licence];
 export const LicenceSource = {
   APP_STORE: "app_store",
   PLAY_STORE: "play_store",
+  STRIPE: "stripe",
 } as const;
 
 export type LicenceSource = (typeof LicenceSource)[keyof typeof LicenceSource];

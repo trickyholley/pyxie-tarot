@@ -11,13 +11,12 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
-from app.core.billing import events, licence
+from app.core.billing import events, licence, require_configured
 from app.core.billing.revenuecat import (
     MONTHLY_PRODUCT_ID,
     PERPETUAL_PRODUCT_ID,
     from_milliseconds,
     licence_source,
-    require_configured,
 )
 from app.models.user import User
 from app.schemas.user import Licence, LicenceSource

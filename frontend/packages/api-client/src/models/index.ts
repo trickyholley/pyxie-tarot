@@ -2,6 +2,7 @@
 export * from "./app-version";
 export * from "./auth";
 export type { SupportPath } from "./billing";
+export type { Checkout, CheckoutStatus } from "./checkout";
 export * from "./client-type";
 export * from "./deck";
 export * from "./deck-card";

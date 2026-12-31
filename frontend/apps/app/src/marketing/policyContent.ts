@@ -19,4 +19,4 @@ export interface PolicySection {
 }
 
 export const PRIVACY_POLICY_EFFECTIVE_DATE = "17 August 2026";
-export const TERMS_OF_SERVICE_EFFECTIVE_DATE = "29 September 2026";
+export const TERMS_OF_SERVICE_EFFECTIVE_DATE = "31 December 2026";

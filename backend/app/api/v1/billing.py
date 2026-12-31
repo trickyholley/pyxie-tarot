@@ -1,14 +1,18 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+import uuid
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Header, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.billing.revenuecat import sync, webhook
+from app.core.billing.web import checkout as web_checkout
+from app.core.billing.web import webhook as web_webhook
 from app.core.rate_limit import check_rate_limit
 from app.core.security import get_current_user
 from app.database import get_db_session
 from app.models.user import User
+from app.schemas.checkout import CheckoutCreate, CheckoutRead
 from app.schemas.user import UserRead
 
 router = APIRouter(prefix="/billing", tags=["billing"])
@@ -34,3 +38,33 @@ async def revenuecat_sync_licence(
     await sync.sync_from_revenuecat(db, current_user)
     await db.refresh(current_user)
     return current_user
+
+
+@router.post("/checkouts")
+async def start_checkout(
+    body: CheckoutCreate,
+    current_user: Annotated[User, Depends(get_current_user)],
+    db: Annotated[AsyncSession, Depends(get_db_session)],
+) -> CheckoutRead:
+    await check_rate_limit("checkout-start", str(current_user.id), limit=20, window_seconds=3600)
+    return await web_checkout.start_checkout(db, current_user, body.id)
+
+
+@router.get("/checkouts/{checkout_id}")
+async def read_checkout(
+    checkout_id: uuid.UUID,
+    current_user: Annotated[User, Depends(get_current_user)],
+    db: Annotated[AsyncSession, Depends(get_db_session)],
+) -> CheckoutRead:
+    await check_rate_limit("checkout-read", str(current_user.id), limit=60, window_seconds=3600)
+    return await web_checkout.read_checkout(db, current_user, checkout_id)
+
+
+@router.post("/stripe/webhook", status_code=status.HTTP_204_NO_CONTENT)
+async def stripe_webhook(
+    request: Request,
+    db: Annotated[AsyncSession, Depends(get_db_session)],
+    stripe_signature: Annotated[str | None, Header()] = None,
+) -> None:
+    event = web_webhook.verify_webhook_payload(stripe_signature, await request.body())
+    await web_webhook.sync_from_webhook(db, event)

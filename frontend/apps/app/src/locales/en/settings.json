@@ -178,7 +178,7 @@
     },
     "monthly": {
       "name": "One Step",
-      "price": "$3/month",
+      "price": "$2/month",
       "blurb": "Pay monthly. After 21 months, you'll keep all perks for good.",
       "subscribe": "Subscribe",
       "renewsOn": "Renews {{date}}",
@@ -189,8 +189,8 @@
     },
     "perpetual": {
       "name": "The Whole Journey",
-      "price": "$50",
-      "priceWas": "$63",
+      "price": "$25",
+      "priceWas": "$42",
       "blurb": "Save a bit and pay all at once. These perks are yours for good.",
       "buy": "Buy"
     },
@@ -211,6 +211,15 @@
     "redundantWarning": "You already have full supporter access, but you still have an active subscription on {{platform}}. Cancel it from {{cancelFrom}} to stop future charges.",
     "manage": "Manage on {{platform}}",
     "managedElsewhere": "This subscription was purchased on {{platform}}. Manage or cancel it from {{cancelFrom}}.",
+    "checkout": {
+      "open": "Your purchase isn't finished. Select Buy to pick up where you left off.",
+      "processing": "Your payment is processing. Your perks will unlock once it goes through.",
+      "failed": "Your payment didn't go through. Please try again.",
+      "expired": "This checkout has expired. Select Buy to start a new one.",
+      "refunded": "This purchase was refunded.",
+      "disputed": "This payment was returned to you after a dispute.",
+      "error": "We couldn't reach checkout. If you've already paid, please wait a few minutes before trying again."
+    },
     "achieved": {
       "thankYou": "You have full supporter access, for good. Thank you for supporting Pyxie Tarot!"
     },

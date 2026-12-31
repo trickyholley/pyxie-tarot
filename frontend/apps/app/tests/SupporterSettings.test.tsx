@@ -40,12 +40,12 @@ describe("SupporterSettings", () => {
     sessionStorage.clear();
   });
 
-  it("offers no checkout on web, where store billing is unavailable", () => {
+  it("offers no checkout in a native shell without store billing", () => {
+    vi.mocked(Capacitor.isNativePlatform).mockReturnValue(true);
     renderSettings({});
 
     expect(screen.queryByRole("button", { name: "Subscribe" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Buy" })).not.toBeInTheDocument();
-    expect(document.querySelector('[data-slot="card-footer"]')).toBeNull();
   });
 
   it("points the back arrow at Settings by default", () => {

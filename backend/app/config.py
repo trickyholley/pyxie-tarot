@@ -44,6 +44,9 @@ class Settings(BaseSettings):
     # Read-only v2 key + project for /billing/revenuecat/sync (see app/core/billing/revenuecat/sync.py).
     REVENUECAT_SECRET_API_KEY: str | None = None
     REVENUECAT_PROJECT_ID: str | None = None
+    STRIPE_SECRET_KEY: str | None = None
+    STRIPE_WEBHOOK_SECRET: str | None = None
+    STRIPE_PERPETUAL_PRICE_ID: str | None = None
 
 
 @lru_cache

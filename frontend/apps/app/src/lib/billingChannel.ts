@@ -13,6 +13,7 @@ export type SubscriptionManager = (typeof SubscriptionManager)[keyof typeof Subs
 const STORE_MANAGERS: Record<LicenceSource, SubscriptionManager> = {
   [LicenceSource.APP_STORE]: SubscriptionManager.APP_STORE,
   [LicenceSource.PLAY_STORE]: SubscriptionManager.PLAY_STORE,
+  [LicenceSource.STRIPE]: SubscriptionManager.ELSEWHERE,
 };
 
 export function subscriptionPlatformKey(source: LicenceSource | null): SubscriptionManager {

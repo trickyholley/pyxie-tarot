@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import { Capacitor } from "@capacitor/core";
 import { Licence, type SupportPath } from "@pyxie/api-client";
 import { useAuth } from "@pyxie/providers";
 import {
@@ -26,6 +27,7 @@ import { isStoreBillingAvailable } from "@/lib/storeBilling";
 import { useReturnTo } from "@/lib/useReturnTo.ts";
 import { useStoreBilling } from "@/lib/useStoreBilling";
 import { useSubscriptionPlatform } from "@/lib/useSubscriptionPlatform";
+import { useWebCheckout } from "@/lib/useWebCheckout";
 
 export default function SupporterSettings() {
   const { t } = useTranslation("settings");
@@ -35,6 +37,8 @@ export default function SupporterSettings() {
   const { beginCheckout } = useBillingReturnContext();
   const hasStoreBilling = isStoreBillingAvailable();
   const store = useStoreBilling(hasStoreBilling);
+  const webCheckout = useWebCheckout();
+  const hasWebCheckout = !hasStoreBilling && !Capacitor.isNativePlatform();
   const subscriptionPlatform = useSubscriptionPlatform();
 
   if (!user) return null;
@@ -56,7 +60,11 @@ export default function SupporterSettings() {
     : undefined;
 
   const checkoutButton = (path: SupportPath, label: string, Icon: LucideIcon) => (
-    <Button type="button" disabled={!store.ready} onClick={() => void store.purchase(path)}>
+    <Button
+      type="button"
+      disabled={hasStoreBilling && !store.ready}
+      onClick={() => void (hasStoreBilling ? store.purchase(path) : webCheckout.purchase())}
+    >
       {label}
       <Icon data-icon="inline-end" />
     </Button>
@@ -130,7 +138,7 @@ export default function SupporterSettings() {
       currentLabel={perpetualLabel}
       footer={
         !isComplete &&
-        hasStoreBilling && (
+        (hasStoreBilling || hasWebCheckout) && (
           <>
             {stillSubscribedWarning && <p className="text-xs font-bold text-destructive">{stillSubscribedWarning}</p>}
             {checkoutButton("perpetual", t("supporter.perpetual.buy"), CreditCardCheck)}
@@ -157,6 +165,11 @@ export default function SupporterSettings() {
               ))}
             </ul>
           </div>
+          {webCheckout.status && (
+            <p role="status" className="text-sm font-bold">
+              {t(`supporter.checkout.${webCheckout.status}`)}
+            </p>
+          )}
           <div className="flex flex-col gap-3">
             {isPermanentLicence ? [perpetualCard, monthlyCard] : [monthlyCard, perpetualCard]}
           </div>

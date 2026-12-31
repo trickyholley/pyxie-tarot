@@ -6,6 +6,6 @@
   "main": "src/index.ts",
   "types": "src/index.ts",
   "dependencies": {
-    "@capacitor/core": "^8.7.2"
+    "@capacitor/core": "^9.2.1"
   }
 }

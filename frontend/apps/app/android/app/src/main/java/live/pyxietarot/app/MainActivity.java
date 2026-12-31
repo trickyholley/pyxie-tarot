@@ -2,6 +2,7 @@ package live.pyxietarot.app;
 
 import android.content.Intent;
 import android.os.Bundle;
+import androidx.activity.EdgeToEdge;
 import androidx.core.splashscreen.SplashScreen;
 import com.getcapacitor.BridgeActivity;
 
@@ -31,6 +32,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(AuthBridgePlugin.class);
         registerPlugin(InstallSourcePlugin.class);
         super.onCreate(savedInstanceState);
+        EdgeToEdge.enable(this);
 
         splashScreen.setKeepOnScreenCondition(() -> System.currentTimeMillis() - launchedAt < SPLASH_HOLD_MS);
     }

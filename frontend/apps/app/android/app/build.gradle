@@ -1,5 +1,14 @@
 apply plugin: 'com.android.application'
 
+def androidxAppCompatVersion = rootProject.ext.androidxAppCompatVersion
+def androidxCoordinatorLayoutVersion = rootProject.ext.androidxCoordinatorLayoutVersion
+def coreSplashScreenVersion = rootProject.ext.coreSplashScreenVersion
+def workManagerVersion = rootProject.ext.workManagerVersion
+def coilVersion = rootProject.ext.coilVersion
+def junitVersion = rootProject.ext.junitVersion
+def androidxJunitVersion = rootProject.ext.androidxJunitVersion
+def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
+
 // Release signing comes from android/keystore.properties, gitignored - only present on machines that
 // need to produce a signed release build. Debug builds and CI (which lack the file) are unaffected.
 def keystorePropertiesFile = rootProject.file('keystore.properties')
@@ -11,13 +20,19 @@ if (hasReleaseSigning) {
 
 android {
     namespace = "live.pyxietarot.app"
-    compileSdk = rootProject.ext.compileSdkVersion
+    compileSdk {
+        version = release(rootProject.ext.compileSdkVersion) {
+            minorApiLevel = rootProject.ext.compileSdkMinorVersion
+        }
+    }
+    buildFeatures {
+        resValues = true
+    }
     defaultConfig {
         applicationId "live.pyxietarot.app"
         minSdkVersion rootProject.ext.minSdkVersion
-        targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 22
-        versionName "1.0.0"
+        versionCode 23
+        versionName "1.0.1"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -39,7 +54,7 @@ android {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            signingConfig hasReleaseSigning ? signingConfigs.release : null
+            signingConfig = hasReleaseSigning ? signingConfigs.release : null
         }
         // Distinct package id + label so a local debug build installs alongside the Play Store
         // release build on the same device instead of requiring an uninstall first.
@@ -47,12 +62,6 @@ android {
             applicationIdSuffix ".debug"
             resValue "string", "app_name", "Pyxie Tarot Dev"
         }
-    }
-}
-
-repositories {
-    flatDir{
-        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
     }
 }
 
@@ -68,7 +77,6 @@ dependencies {
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
-    implementation project(':capacitor-cordova-android-plugins')
 }
 
 apply from: 'capacitor.build.gradle'

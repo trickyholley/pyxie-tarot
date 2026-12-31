@@ -38,6 +38,10 @@ export function createViteConfig(port: number, { open = true }: { open?: boolean
       target: "esnext",
       minify: "terser",
       sourcemap: false,
+      rolldownOptions: {
+        // TODO
+        experimental: { chunkOptimization: { avoidRedundantChunkLoads: false } },
+      },
     },
     define: {
       __VERSION__: JSON.stringify(process.env.npm_package_version),

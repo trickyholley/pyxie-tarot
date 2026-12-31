@@ -6,7 +6,7 @@ import { AuthForm, InsufficientRoleError, SignupBotDefense } from "@pyxie/ui";
 import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@pyxie/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import { AdminRoute } from "@/lib/routes.ts";
 
 type AuthMode = "login" | "signup";

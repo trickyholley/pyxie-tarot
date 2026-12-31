@@ -2,7 +2,7 @@
 import { useAuth } from "@pyxie/providers";
 import { SplashScreen } from "@pyxie/ui";
 import { useTranslation } from "react-i18next";
-import { Navigate, Outlet } from "react-router-dom";
+import { Navigate, Outlet } from "react-router";
 import { AppRoute } from "@/lib/routes.ts";
 import { useSplashPhase } from "@/lib/splashHold.ts";
 

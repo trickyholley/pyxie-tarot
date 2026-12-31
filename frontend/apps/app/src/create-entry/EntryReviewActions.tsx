@@ -5,7 +5,7 @@ import { Alert, AlertDescription, Button, ConfirmDialog } from "@pyxie/ui";
 import { Check, OctagonXIcon, Save, SquareArrowRightExit } from "lucide-react";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useBlocker } from "react-router-dom";
+import { useBlocker } from "react-router";
 
 export interface IEntryReviewActions {
   entryId: string | null;

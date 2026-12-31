@@ -4,7 +4,7 @@ import { Button, Input } from "@pyxie/ui";
 import { ArrowLeft } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router";
 import DeckCardEditDialog from "@/components/DeckCardEditDialog";
 import DeckCardsTable from "@/components/DeckCardsTable";
 import { AdminRoute } from "@/lib/routes.ts";

@@ -3,7 +3,7 @@ import { Button } from "@pyxie/ui";
 import { SquareArrowRightExit } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { useBlocker } from "react-router-dom";
+import { useBlocker } from "react-router";
 import { LOGO_FOCUS_TRANSITION_MS, useLogoFocus } from "@/lib/logoFocus.tsx";
 
 interface ReadingCompleteProps {

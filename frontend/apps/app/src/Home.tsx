@@ -3,7 +3,7 @@ import { useAuth } from "@pyxie/providers";
 import { Button, Card, CardContent } from "@pyxie/ui";
 import { Home as HomeIcon, Sparkles } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import WelcomeModal from "@/components/WelcomeModal.tsx";
 import { useHeader } from "@/lib/header.tsx";
 import { AppRoute } from "@/lib/routes.ts";

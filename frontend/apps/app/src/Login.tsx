@@ -4,7 +4,7 @@ import { useAuth } from "@pyxie/providers";
 import { AuthForm, SignupBotDefense } from "@pyxie/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import type { WelcomeState } from "@/components/WelcomeModal.tsx";
 import { AppRoute } from "@/lib/routes.ts";
 

@@ -5,7 +5,7 @@ import { diaryEntriesAPI } from "@pyxie/api-client";
 import { LoadingProvider } from "@pyxie/providers";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { createRoutesStub } from "react-router-dom";
+import { createRoutesStub } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 import EntryDetail from "../../src/diary/EntryDetail";
 

@@ -11,7 +11,8 @@ import {
 } from "@pyxie/ui";
 import { lazy, Suspense, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { createBrowserRouter, Outlet, redirect, RouterProvider, useRouteError } from "react-router-dom";
+import { createBrowserRouter, Outlet, redirect, useRouteError } from "react-router";
+import { RouterProvider } from "react-router/dom";
 import type { LazyNamespace } from "@/i18n.ts";
 import { loadNamespaces } from "@/i18n.ts";
 import FontLoader from "./components/FontLoader.tsx";

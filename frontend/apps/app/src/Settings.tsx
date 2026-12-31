@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router";
 import { CURRENT_VERSION, formatVersion } from "@/lib/changelog.ts";
 import { useHeader } from "@/lib/header.tsx";
 import { getNativePlatformLabel } from "@/lib/platform.ts";

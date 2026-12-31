@@ -2,7 +2,7 @@
 import { authAPI } from "@pyxie/api-client";
 import { ResetPasswordForm } from "@pyxie/ui";
 import { useTranslation } from "react-i18next";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router";
 import { AppRoute } from "@/lib/routes.ts";
 
 export default function ResetPassword() {

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import type { ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import type { PolicyBlock } from "./policyContent.ts";
 
 // Splits on (and keeps) URLs, emails and `[text](/in-app-path or https://url)` links so plain-text policy content can

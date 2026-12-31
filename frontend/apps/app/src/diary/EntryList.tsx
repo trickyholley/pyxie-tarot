@@ -4,7 +4,7 @@ import { useLoading } from "@pyxie/providers";
 import { Badge, Card, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@pyxie/ui";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import { parseDateOnly } from "@/lib/date";
 import { diaryEntryPath } from "@/lib/routes.ts";
 

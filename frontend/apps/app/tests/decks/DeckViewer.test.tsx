@@ -4,7 +4,7 @@ import { decksAPI } from "@pyxie/api-client";
 import { LoadingProvider } from "@pyxie/providers";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { createRoutesStub } from "react-router-dom";
+import { createRoutesStub } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 import DeckViewer from "../../src/decks/DeckViewer";
 import { makeDeckCard, SYSTEM_DECK } from "../fixtures";

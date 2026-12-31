@@ -3,7 +3,7 @@ import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { CardContent, LogoCard } from "@pyxie/ui";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { homeRoute } from "@/lib/homeRoute.ts";
 
 interface DocumentCardProps {

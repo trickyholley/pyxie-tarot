@@ -2,7 +2,7 @@
 import "@/i18n";
 import { ThemeContext } from "@pyxie/providers";
 import { render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 import Header from "../../src/components/Header";
 

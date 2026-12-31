@@ -3,7 +3,7 @@ import { AdminDeck, adminAPI } from "@pyxie/api-client";
 import { Checkbox, Input, Label } from "@pyxie/ui";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import CreateDeckDialog from "@/components/CreateDeckDialog";
 import DeckEditDialog from "@/components/DeckEditDialog";
 import DecksTable from "@/components/DecksTable";

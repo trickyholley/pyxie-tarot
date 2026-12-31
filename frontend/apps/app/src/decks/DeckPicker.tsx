@@ -5,7 +5,7 @@ import { Card, CardContent } from "@pyxie/ui";
 import { Layers } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import { useHeader } from "@/lib/header.tsx";
 import { deckViewerPath } from "@/lib/routes.ts";
 import CardThumbnail from "./CardThumbnail";

@@ -10,7 +10,8 @@ import {
 } from "@pyxie/ui";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { createBrowserRouter, Navigate, Outlet, RouterProvider, useRouteError } from "react-router-dom";
+import { createBrowserRouter, Navigate, Outlet, useRouteError } from "react-router";
+import { RouterProvider } from "react-router/dom";
 import Layout from "@/Layout.tsx";
 import { AdminRoute } from "@/lib/routes.ts";
 import Login from "./Login.tsx";

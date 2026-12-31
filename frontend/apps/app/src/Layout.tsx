@@ -2,7 +2,7 @@
 import { RequireAuth, useAuth, useTheme } from "@pyxie/providers";
 import { cn, Logo } from "@pyxie/ui";
 import { useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation } from "react-router";
 import BillingNotifications from "@/components/BillingNotifications.tsx";
 import BottomNav from "@/components/BottomNav.tsx";
 import Header from "@/components/Header.tsx";

@@ -15,7 +15,7 @@ import {
 import { MessageCircleHeartIcon, OctagonXIcon, Send } from "lucide-react";
 import { type SubmitEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { homeRoute } from "@/lib/homeRoute.ts";
 
 export default function ContactForm() {

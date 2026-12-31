@@ -4,7 +4,7 @@ import { useLoading } from "@pyxie/providers";
 import { Calendar, Card, CardContent } from "@pyxie/ui";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import { formatDateParam, parseDateOnly } from "@/lib/date";
 import { diaryEntryPath } from "@/lib/routes.ts";
 

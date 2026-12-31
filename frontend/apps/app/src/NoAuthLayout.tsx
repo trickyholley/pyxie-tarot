@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { useTranslation } from "react-i18next";
-import { NavLink, Outlet } from "react-router-dom";
+import { NavLink, Outlet } from "react-router";
 import GithubIcon from "@/components/GithubIcon.tsx";
 import { hasSession } from "@/lib/homeRoute.ts";
 import { AppRoute } from "@/lib/routes.ts";

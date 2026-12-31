@@ -53,6 +53,21 @@ def renew_subscription(user: User, source: LicenceSource, expires_at: datetime) 
     settle_completed_journey(user)
 
 
+def pay_for_month(user: User, source: LicenceSource, expires_at: datetime) -> None:
+    """Records one paid month from a provider that reports every payment. The journey moves by payments rather than
+    elapsed time, so a late renewal or a short month can't lose a step, and an unpaid one can't add it."""
+    if user.arcana_anchor_at is None:
+        user.arcana_months_banked = min(MAX_ARCANA_STEP, user.arcana_months_banked + 1)
+    else:
+        bank_current_stretch(user)
+        user.arcana_months_banked = max(1, user.arcana_months_banked)
+    user.licence = Licence.SUBSCRIPTION
+    user.licence_source = source
+    user.licence_expires_at = expires_at
+    user.licence_cancels_at_period_end = False
+    settle_completed_journey(user)
+
+
 def end_subscription(user: User) -> None:
     """The subscription has actually stopped billing. Banks the stretch walked so far and settles it if
     that reached the World."""
@@ -66,8 +81,12 @@ def end_subscription(user: User) -> None:
 def revoke_licence(user: User, refunded_purchase_at: datetime) -> None:
     """Revokes a refunded licence, taking back the step the purchase bought plus every step since."""
     bank_current_stretch(user)
-    refunded_steps = 1 + whole_months_between(refunded_purchase_at, datetime.now(UTC))
-    user.arcana_months_banked = max(0, user.arcana_months_banked - refunded_steps)
+    revoke_paid_months(user, 1 + whole_months_between(refunded_purchase_at, datetime.now(UTC)))
+
+
+def revoke_paid_months(user: User, months: int) -> None:
+    """Revokes a licence along with the steps that `months` payments bought."""
+    user.arcana_months_banked = max(0, user.arcana_months_banked - months)
     _clear_licence(user)
 
 

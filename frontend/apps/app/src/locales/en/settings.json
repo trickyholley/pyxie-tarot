@@ -203,6 +203,10 @@
         "name": "Google Play",
         "cancelFrom": "Google Play"
       },
+      "web": {
+        "name": "the Pyxie Tarot website",
+        "cancelFrom": "the Support us page on pyxietarot.live"
+      },
       "elsewhere": {
         "name": "another platform",
         "cancelFrom": "that platform"
@@ -210,14 +214,22 @@
     },
     "redundantWarning": "You already have full supporter access, but you still have an active subscription on {{platform}}. Cancel it from {{cancelFrom}} to stop future charges.",
     "manage": "Manage on {{platform}}",
+    "manageWeb": "Manage subscription",
+    "portalError": "We couldn't open your subscription. Please try again.",
+    "replacesSubscription": "Buying this ends your monthly subscription, so you won't be charged again.",
     "managedElsewhere": "This subscription was purchased on {{platform}}. Manage or cancel it from {{cancelFrom}}.",
+    "progress": {
+      "redirecting": "Taking you to Stripe...",
+      "confirming": "Checking with Stripe..."
+    },
     "checkout": {
-      "open": "Your purchase isn't finished. Select Buy to pick up where you left off.",
+      "open": "Your purchase isn't finished. Select the same option to pick up where you left off.",
       "processing": "Your payment is processing. Your perks will unlock once it goes through.",
       "failed": "Your payment didn't go through. Please try again.",
-      "expired": "This checkout has expired. Select Buy to start a new one.",
+      "expired": "This checkout has expired. Please start a new one.",
       "refunded": "This purchase was refunded.",
       "disputed": "This payment was returned to you after a dispute.",
+      "ended": "Your subscription has ended.",
       "error": "We couldn't reach checkout. If you've already paid, please wait a few minutes before trying again."
     },
     "achieved": {

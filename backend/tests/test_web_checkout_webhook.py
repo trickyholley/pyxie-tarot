@@ -68,7 +68,8 @@ async def test_a_refund_revokes_the_licence(client, buyer, checkout, fake_stripe
     fake_stripe.complete(checkout.stripe_session_id)
     await buyer.read(checkout.id)
     fake_stripe.complete(checkout.stripe_session_id, refunded=True)
-    charge = {"id": "ch_test", "object": "charge", "metadata": {"checkout_id": str(checkout.id)}}
+    fake_stripe.charge_metadata = {"checkout_id": str(checkout.id)}
+    charge = {"id": "ch_test", "object": "charge"}
 
     assert (await post_event(client, "charge.refunded", charge)).status_code == 204
 

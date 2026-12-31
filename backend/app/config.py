@@ -47,6 +47,7 @@ class Settings(BaseSettings):
     STRIPE_SECRET_KEY: str | None = None
     STRIPE_WEBHOOK_SECRET: str | None = None
     STRIPE_PERPETUAL_PRICE_ID: str | None = None
+    STRIPE_MONTHLY_PRICE_ID: str | None = None
 
 
 @lru_cache

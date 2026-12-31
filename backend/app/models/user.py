@@ -29,6 +29,9 @@ LICENCE_SOURCE_ENUM = SQLAlchemyEnum(
 # How long a self-requested account deletion waits before the purge job hard-deletes it (issue #345).
 ACCOUNT_DELETION_GRACE = timedelta(hours=24)
 
+# Stripe charges for a renewal about an hour after the old period ends, so access outlasts it by this much.
+WEB_RENEWAL_GRACE = timedelta(days=1)
+
 
 def whole_months_between(start: datetime, end: datetime) -> int:
     """Calendar months fully elapsed from `start` to `end`, never negative. Day-of-month decides the
@@ -65,6 +68,7 @@ class User(TimestampedModel):
     arcana_anchor_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     app_store_subscription_id: Mapped[str | None] = mapped_column(Text)
     play_store_subscription_id: Mapped[str | None] = mapped_column(Text)
+    stripe_subscription_id: Mapped[str | None] = mapped_column(Text)
     perpetual_purchase_id: Mapped[str | None] = mapped_column(Text)
     deletion_requested_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
@@ -84,7 +88,11 @@ class User(TimestampedModel):
             return True
         if self.licence is Licence.SUBSCRIPTION and self.arcana_step >= MAX_ARCANA_STEP:
             return True
-        return self.licence_expires_at is None or self.licence_expires_at > datetime.now(UTC)
+        if self.licence_expires_at is None:
+            return True
+        renews_on_web = self.licence_source is LicenceSource.STRIPE and not self.licence_cancels_at_period_end
+        grace = WEB_RENEWAL_GRACE if renews_on_web else timedelta(0)
+        return self.licence_expires_at + grace > datetime.now(UTC)
 
     @property
     def stretch_end(self) -> datetime:
@@ -131,7 +139,7 @@ class User(TimestampedModel):
         return [source for source in LicenceSource if self.subscription_id(source) is not None]
 
     def subscription_id(self, source: LicenceSource) -> str | None:
-        return getattr(self, f"{source}_subscription_id", None)
+        return getattr(self, f"{source}_subscription_id")
 
     def set_subscription_id(self, source: LicenceSource, subscription_id: str | None) -> None:
         setattr(self, f"{source}_subscription_id", subscription_id)

@@ -22,7 +22,6 @@ DB_APP_USER="pyxie_app"
 DB_NAME="pyxie_tarot"
 APP_SECRET_KEY_ARN="arn:aws:secretsmanager:us-east-1:024253330683:secret:pyxie-tarot/secret-key-9pWdBq"
 RESEND_KEY_ARN="arn:aws:secretsmanager:us-east-1:024253330683:secret:pyxie-tarot/resend-key-PpBsy6"
-GUMROAD_WEBHOOK_SECRET_ARN="arn:aws:secretsmanager:us-east-1:024253330683:secret:pyxie-tarot/gumroad-webhook-secret-9d0xx5"
 REVENUECAT_WEBHOOK_AUTH_ID="pyxie-tarot/revenuecat-webhook-auth"
 REVENUECAT_SECRET_API_KEY_ID="pyxie-tarot/revenuecat-secret-api-key"
 AWS_REGION="us-east-1"
@@ -45,7 +44,6 @@ cd "$(dirname "$0")"
 DB_PASS=$(aws secretsmanager get-secret-value --secret-id "$RDS_MASTER_SECRET_ARN" --region "$AWS_REGION" --query SecretString --output text | python3 -c "import json,sys,urllib.parse; print(urllib.parse.quote(json.load(sys.stdin)['password'], safe=''))")
 SECRET_KEY=$(aws secretsmanager get-secret-value --secret-id "$APP_SECRET_KEY_ARN" --region "$AWS_REGION" --query SecretString --output text)
 RESEND_KEY=$(aws secretsmanager get-secret-value --secret-id "$RESEND_KEY_ARN" --region "$AWS_REGION" --query SecretString --output text)
-GUMROAD_WEBHOOK_SECRET=$(aws secretsmanager get-secret-value --secret-id "$GUMROAD_WEBHOOK_SECRET_ARN" --region "$AWS_REGION" --query SecretString --output text)
 REVENUECAT_WEBHOOK_AUTH=$(aws secretsmanager get-secret-value --secret-id "$REVENUECAT_WEBHOOK_AUTH_ID" --region "$AWS_REGION" --query SecretString --output text)
 REVENUECAT_SECRET_API_KEY=$(aws secretsmanager get-secret-value --secret-id "$REVENUECAT_SECRET_API_KEY_ID" --region "$AWS_REGION" --query SecretString --output text)
 
@@ -63,9 +61,6 @@ RESEND_KEY=${RESEND_KEY}
 FRONTEND_APP_URL=https://pyxietarot.live
 FRONTEND_ADMIN_URL=https://admin.pyxietarot.live
 REDIS_URL=redis://redis:6379/0
-GUMROAD_WEBHOOK_SECRET=${GUMROAD_WEBHOOK_SECRET}
-GUMROAD_PRODUCT_ID_MONTHLY=sxeytf
-GUMROAD_PRODUCT_ID_PERPETUAL=flxdig
 REVENUECAT_WEBHOOK_AUTH=${REVENUECAT_WEBHOOK_AUTH}
 REVENUECAT_SECRET_API_KEY=${REVENUECAT_SECRET_API_KEY}
 REVENUECAT_PROJECT_ID=proj5aee96ac

@@ -24,7 +24,6 @@ vi.mock("@capacitor/core", () => ({
   Capacitor: { isNativePlatform: vi.fn(), getPlatform: vi.fn(), isPluginAvailable: vi.fn() },
 }));
 vi.mock("@/lib/installSource", () => ({ isInstalledFromPlay: vi.fn() }));
-vi.mock("@capacitor/browser", () => ({ Browser: { open: vi.fn() } }));
 vi.mock("@revenuecat/purchases-capacitor", () => ({
   Purchases: {
     configure: vi.fn(),
@@ -57,13 +56,12 @@ describe("SupporterSettings on iOS", () => {
     vi.unstubAllEnvs();
   });
 
-  it("shows App Store prices, with the full-journey comparison in the store's currency, and never mentions Gumroad", async () => {
+  it("shows App Store prices, with the full-journey comparison in the store's currency", async () => {
     renderSettings({});
 
     expect(await screen.findByText("$49.99")).toBeInTheDocument();
     expect(screen.getByText("$2.99/month")).toBeInTheDocument();
     expect(screen.getByText("$62.79")).toBeInTheDocument();
-    expect(screen.queryByText(/Gumroad/)).not.toBeInTheDocument();
     expect(screen.getByText(/^One Step renews monthly/)).toHaveTextContent("Cancel anytime from the App Store");
   });
 
@@ -138,14 +136,6 @@ describe("SupporterSettings on iOS", () => {
     await waitFor(() => expect(sessionStorage.getItem("pyxie:billing-snapshot")).not.toBeNull());
   });
 
-  it("shows a Gumroad subscription's status without linking to Gumroad", () => {
-    renderSettings({ licence: Licence.SUBSCRIPTION, licence_source: LicenceSource.GUMROAD, licence_is_active: true });
-
-    expect(screen.queryByRole("button", { name: "Manage on Gumroad" })).not.toBeInTheDocument();
-    expect(screen.queryByText(/Gumroad/)).not.toBeInTheDocument();
-    expect(screen.getByText(/purchased on another platform/)).toBeInTheDocument();
-  });
-
   it("links an App Store subscription to Apple's subscription settings", () => {
     renderSettings({ licence: Licence.SUBSCRIPTION, licence_source: LicenceSource.APP_STORE, licence_is_active: true });
 
@@ -173,7 +163,7 @@ describe("SupporterSettings on Android", () => {
     vi.unstubAllEnvs();
   });
 
-  it("buys through Google Play on a Play install and never mentions Gumroad", async () => {
+  it("buys through Google Play on a Play install", async () => {
     const user = userEvent.setup();
     renderSettings({});
     await waitFor(() => expect(screen.getByRole("button", { name: "Subscribe" })).toBeEnabled());
@@ -181,18 +171,14 @@ describe("SupporterSettings on Android", () => {
     await user.click(screen.getByRole("button", { name: "Subscribe" }));
 
     expect(Purchases.purchasePackage).toHaveBeenCalledWith({ aPackage: monthlyPackage });
-    expect(screen.queryByText(/Gumroad/)).not.toBeInTheDocument();
   });
 
-  it("falls back to Gumroad on a sideloaded install", async () => {
+  it("offers no checkout on a sideloaded install", () => {
     vi.mocked(isInstalledFromPlay).mockReturnValue(false);
-    const user = userEvent.setup();
     renderSettings({});
 
-    await user.click(screen.getByRole("button", { name: "Subscribe" }));
-
-    expect(Purchases.purchasePackage).not.toHaveBeenCalled();
-    expect(screen.getByRole("dialog")).toHaveTextContent("Gumroad");
+    expect(screen.queryByRole("button", { name: "Subscribe" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Buy" })).not.toBeInTheDocument();
   });
 
   it("links a Play subscription to Google Play's subscription settings", () => {
@@ -206,12 +192,5 @@ describe("SupporterSettings on Android", () => {
       "href",
       "https://play.google.com/store/account/subscriptions?package=live.pyxietarot.app",
     );
-  });
-
-  it("shows a Gumroad subscription's status on a Play install without linking to Gumroad", () => {
-    renderSettings({ licence: Licence.SUBSCRIPTION, licence_source: LicenceSource.GUMROAD, licence_is_active: true });
-
-    expect(screen.queryByText(/Gumroad/)).not.toBeInTheDocument();
-    expect(screen.getByText(/purchased on another platform/)).toBeInTheDocument();
   });
 });

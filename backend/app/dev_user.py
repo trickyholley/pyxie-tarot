@@ -10,7 +10,7 @@ from app.database import async_session_factory
 from app.dev_seed import SEED_ADMIN_LICENCE, _guard_against_non_dev_database
 from app.models.user import User
 from app.schemas.tarot import MAX_ARCANA_STEP
-from app.schemas.user import Licence
+from app.schemas.user import Licence, LicenceSource
 
 SUBSCRIPTION_MOCK_PERIOD = timedelta(days=30)
 
@@ -50,9 +50,8 @@ async def set_supporter_state(
         user.arcana_months_banked = effective_step
         user.arcana_anchor_at = None
         user.licence_source = None
-        user.gumroad_subscription_id = None
-        user.app_store_subscription_id = None
-        user.play_store_subscription_id = None
+        for source in LicenceSource:
+            user.set_subscription_id(source, None)
         user.perpetual_purchase_id = None
         if effective_licence is Licence.SUBSCRIPTION:
             user.licence_expires_at = datetime.now(UTC) + (

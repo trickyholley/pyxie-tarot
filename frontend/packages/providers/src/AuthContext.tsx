@@ -11,7 +11,7 @@ export interface AuthContextValue {
   // Patches the in-memory user (e.g. after a profile field is updated server-side) without a re-fetch.
   updateUser: (patch: Partial<User>) => void;
   // Re-reads the user from the server, for state this app never writes itself - currently the billing
-  // licence, which changes via a Gumroad webhook while the customer is away on Gumroad's own pages. Resolves
+  // licence, which changes via a billing webhook while the customer is away. Resolves
   // to the fresh user (or null if the re-read failed), so callers can diff against what they had.
   refreshUser: () => Promise<User | null>;
 }

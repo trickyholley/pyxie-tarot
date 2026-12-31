@@ -54,8 +54,8 @@ def renew_subscription(user: User, source: LicenceSource, expires_at: datetime) 
 
 
 def end_subscription(user: User) -> None:
-    """The subscription has actually stopped billing - fixed-length completion or a cancellation taking
-    effect. Banks the stretch walked so far and settles it if that reached the World."""
+    """The subscription has actually stopped billing. Banks the stretch walked so far and settles it if
+    that reached the World."""
     bank_current_stretch(user)
     # Reaching the World here must not be revoked - settle_completed_journey grants it instead.
     if user.arcana_step < MAX_ARCANA_STEP:

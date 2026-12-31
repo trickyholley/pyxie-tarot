@@ -108,11 +108,11 @@ async def test_get_me_returns_current_user(client, make_user, auth_headers):
 
 
 async def test_get_me_flags_a_redundant_subscription(client, make_user, auth_headers):
-    user = await make_user(licence=Licence.PERPETUAL, gumroad_subscription_id="sub_abc123")
+    user = await make_user(licence=Licence.PERPETUAL, play_store_subscription_id="GPA.1")
 
     response = await client.get("/api/v1/users/me", headers=auth_headers(user))
 
-    assert response.json()["redundant_subscription_sources"] == ["gumroad"]
+    assert response.json()["redundant_subscription_sources"] == ["play_store"]
 
 
 async def test_get_me_requires_auth(client):

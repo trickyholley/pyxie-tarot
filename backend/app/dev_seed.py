@@ -13,7 +13,7 @@ from app.database import async_session_factory
 from app.models.spread import Spread
 from app.models.user import Role, User
 from app.schemas.tarot import MAX_ARCANA_STEP
-from app.schemas.user import Licence
+from app.schemas.user import Licence, LicenceSource
 from app.seed_decks import DEFAULT_DECK_NAME, seed_default_deck
 from app.seed_diary import seed_diary_entries
 
@@ -69,9 +69,8 @@ async def dev_seed() -> None:
         admin.licence_expires_at = None
         admin.licence_cancels_at_period_end = False
         admin.licence_source = None
-        admin.gumroad_subscription_id = None
-        admin.app_store_subscription_id = None
-        admin.play_store_subscription_id = None
+        for source in LicenceSource:
+            admin.set_subscription_id(source, None)
         admin.perpetual_purchase_id = None
 
         hashed_password = get_password_hash(SEED_USER_PASSWORD)

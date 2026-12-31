@@ -1,18 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import "@/i18n";
-import { Browser } from "@capacitor/browser";
 import { Capacitor } from "@capacitor/core";
 import { Licence, LicenceSource } from "@pyxie/api-client";
-import { screen, waitFor } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { screen } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderSettings } from "./renderSupporterSettings";
-
-const GUMROAD_ENV = {
-  VITE_GUMROAD_SELLER_SUBDOMAIN: "pyxietest",
-  VITE_GUMROAD_PRODUCT_PERMALINK_MONTHLY: "test-month",
-  VITE_GUMROAD_PRODUCT_PERMALINK_PERPETUAL: "test-perpetual",
-};
 
 vi.mock("@pyxie/api-client", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@pyxie/api-client")>();
@@ -38,7 +30,6 @@ vi.mock("@revenuecat/purchases-capacitor", () => ({
   },
   PURCHASES_ERROR_CODE: { PURCHASE_CANCELLED_ERROR: "1", PAYMENT_PENDING_ERROR: "20" },
 }));
-vi.mock("@capacitor/browser", () => ({ Browser: { open: vi.fn() } }));
 
 describe("SupporterSettings", () => {
   beforeEach(() => {
@@ -46,19 +37,15 @@ describe("SupporterSettings", () => {
     vi.mocked(Capacitor.isNativePlatform).mockReturnValue(false);
     vi.mocked(Capacitor.getPlatform).mockReturnValue("web");
     vi.mocked(Capacitor.isPluginAvailable).mockReturnValue(false);
-    for (const [key, value] of Object.entries(GUMROAD_ENV)) vi.stubEnv(key, value);
     sessionStorage.clear();
   });
 
-  afterEach(() => {
-    vi.unstubAllEnvs();
-  });
-
-  it("shows both cards purchasable for a user with no licence", () => {
+  it("offers no checkout on web, where store billing is unavailable", () => {
     renderSettings({});
 
-    expect(screen.getByRole("button", { name: "Subscribe" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Buy" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Subscribe" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Buy" })).not.toBeInTheDocument();
+    expect(document.querySelector('[data-slot="card-footer"]')).toBeNull();
   });
 
   it("points the back arrow at Settings by default", () => {
@@ -103,7 +90,7 @@ describe("SupporterSettings", () => {
   it("disables both cards once the walk completes on its own, without a stale renewal date", () => {
     renderSettings({
       licence: Licence.SUBSCRIPTION,
-      licence_source: LicenceSource.GUMROAD,
+      licence_source: LicenceSource.APP_STORE,
       arcana_step: 21,
       licence_expires_at: "2020-01-01T00:00:00Z",
       licence_cancels_at_period_end: false,
@@ -111,13 +98,13 @@ describe("SupporterSettings", () => {
 
     expect(screen.queryByText(/Renews|Ends/)).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Subscribe" })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Manage on Gumroad" })).toBeInTheDocument();
+    expect(screen.getByText(/purchased on the App Store/)).toBeInTheDocument();
   });
 
   it("warns about a redundant subscription on the disabled Monthly card", () => {
-    renderSettings({ licence: Licence.PERPETUAL, redundant_subscription_sources: [LicenceSource.GUMROAD] });
+    renderSettings({ licence: Licence.PERPETUAL, redundant_subscription_sources: [LicenceSource.APP_STORE] });
 
-    expect(screen.getByText(/Cancel it from your Gumroad library/)).toBeInTheDocument();
+    expect(screen.getByText(/Cancel it from the App Store/)).toBeInTheDocument();
   });
 
   it("names the App Store for an App Store subscription seen outside iOS, without a manage link", () => {
@@ -125,54 +112,5 @@ describe("SupporterSettings", () => {
 
     expect(screen.getByText(/purchased on the App Store/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Manage on the App Store" })).not.toBeInTheDocument();
-  });
-
-  it("names Gumroad and links straight to the checkout URL", async () => {
-    const user = userEvent.setup();
-    renderSettings({});
-
-    await user.click(screen.getByRole("button", { name: "Subscribe" }));
-
-    expect(screen.getByRole("dialog")).toHaveTextContent("Gumroad");
-    expect(screen.getByRole("button", { name: "Continue" })).toHaveAttribute(
-      "href",
-      "https://pyxietest.gumroad.com/l/test-month?wanted=true&email=a%40b.com&user_id=1",
-    );
-  });
-
-  it("hands off to nothing if the customer backs out of the redirect", async () => {
-    const user = userEvent.setup();
-    renderSettings({});
-
-    await user.click(screen.getByRole("button", { name: "Subscribe" }));
-    await user.click(screen.getByRole("button", { name: "Cancel" }));
-
-    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
-  });
-
-  it("opens the system browser on native instead of following the link", async () => {
-    vi.mocked(Capacitor.isNativePlatform).mockReturnValue(true);
-    const user = userEvent.setup();
-    renderSettings({});
-
-    await user.click(screen.getByRole("button", { name: "Buy" }));
-    await user.click(screen.getByRole("button", { name: "Continue" }));
-
-    expect(Browser.open).toHaveBeenCalledWith({
-      url: "https://pyxietest.gumroad.com/l/test-perpetual?wanted=true&email=a%40b.com&user_id=1",
-    });
-  });
-
-  it("links Manage on Gumroad straight to the library, and opens the system browser on native", async () => {
-    vi.mocked(Capacitor.isNativePlatform).mockReturnValue(true);
-    const user = userEvent.setup();
-    renderSettings({ licence: Licence.PERPETUAL, redundant_subscription_sources: [LicenceSource.GUMROAD] });
-
-    const manageButton = screen.getByRole("button", { name: "Manage on Gumroad" });
-    expect(manageButton).toHaveAttribute("href", "https://app.gumroad.com/library");
-
-    await user.click(manageButton);
-
-    expect(Browser.open).toHaveBeenCalledWith({ url: "https://app.gumroad.com/library" });
   });
 });

@@ -21,7 +21,7 @@ class Settings(BaseSettings):
     DATABASE_NAME: str = "pyxie_tarot"
     AWS_REGION: str = "us-east-1"
     # Diary-entry photo uploads (issue #146, infra/terraform/diary_photos.tf). Optional so dev/CI can
-    # boot without it, same as the Gumroad settings below - the upload endpoint would just fail loudly
+    # boot without it - the upload endpoint would just fail loudly
     # if actually called without this set.
     AWS_S3_DIARY_PHOTOS_BUCKET: str | None = None
     DEBUG: bool = True
@@ -39,14 +39,9 @@ class Settings(BaseSettings):
     ALLOW_SEED: bool = False
     REDIS_URL: str = "redis://localhost:6379/0"
     RATE_LIMIT_MULTIPLIER: int = 1  # scales every check_rate_limit limit; raised only for local e2e runs
-    # Gumroad billing (issue #79 redesign) - see app/core/billing/gumroad.py for what each of these is and why.
-    # Optional so dev/CI can boot without them; a webhook call 503s instead of failing at import.
-    GUMROAD_WEBHOOK_SECRET: str | None = None
-    GUMROAD_PRODUCT_ID_MONTHLY: str | None = None
-    GUMROAD_PRODUCT_ID_PERPETUAL: str | None = None
-    # RevenueCat billing - the `Authorization` header value set on its webhook (see app/core/billing/revenuecat.py).
+    # RevenueCat billing - the `Authorization` header value set on its webhook (see core/billing/revenuecat/webhook.py).
     REVENUECAT_WEBHOOK_AUTH: str | None = None
-    # Read-only v2 key + project for /billing/revenuecat/sync (see app/core/billing/revenuecat_sync.py).
+    # Read-only v2 key + project for /billing/revenuecat/sync (see app/core/billing/revenuecat/sync.py).
     REVENUECAT_SECRET_API_KEY: str | None = None
     REVENUECAT_PROJECT_ID: str | None = None
 

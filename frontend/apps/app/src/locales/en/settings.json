@@ -195,10 +195,6 @@
       "buy": "Buy"
     },
     "subscriptionPlatform": {
-      "gumroad": {
-        "name": "Gumroad",
-        "cancelFrom": "your Gumroad library"
-      },
       "appStore": {
         "name": "the App Store",
         "cancelFrom": "the App Store"
@@ -218,12 +214,7 @@
     "achieved": {
       "thankYou": "You have full supporter access, for good. Thank you for supporting Pyxie Tarot!"
     },
-    "redirect": {
-      "title": "Heading to our payment page",
-      "body": "Payments for Pyxie Tarot are handled by Gumroad, our payment provider. Once you finish there, just close the tab and come back here.",
-      "stillSubscribedWarning": "You still have an active monthly subscription on {{platform}}; buying this won't cancel it. Cancel it separately from {{cancelFrom}} to avoid paying for both.",
-      "confirm": "Continue"
-    },
+    "stillSubscribedWarning": "You still have an active monthly subscription on {{platform}}; buying this won't cancel it. Cancel it separately from {{cancelFrom}} to avoid paying for both.",
     "outcome": {
       "dismiss": "Close",
       "subscribed": {

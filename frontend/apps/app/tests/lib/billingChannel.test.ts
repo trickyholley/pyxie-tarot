@@ -2,7 +2,7 @@
 import { Capacitor } from "@capacitor/core";
 import { LicenceSource } from "@pyxie/api-client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { CheckoutChannel, checkoutChannel, SubscriptionManager, subscriptionManager } from "@/lib/billingChannel";
+import { SubscriptionManager, subscriptionManager } from "@/lib/billingChannel";
 import { isInstalledFromPlay } from "@/lib/installSource";
 
 vi.mock("@capacitor/core", () => ({ Capacitor: { getPlatform: vi.fn(), isPluginAvailable: vi.fn() } }));
@@ -26,26 +26,13 @@ describe("billingChannel", () => {
   });
 
   it.each([
-    { platform: "android", fromPlay: true, channel: CheckoutChannel.STORE },
-    { platform: "android", fromPlay: false, channel: CheckoutChannel.GUMROAD },
-    { platform: "ios", fromPlay: false, channel: CheckoutChannel.STORE },
-    { platform: "web", fromPlay: false, channel: CheckoutChannel.GUMROAD },
-  ] as const)("checks out through $channel on $platform (from Play: $fromPlay)", ({ platform, fromPlay, channel }) => {
-    usePlatform(platform, fromPlay);
-
-    expect(checkoutChannel()).toBe(channel);
-  });
-
-  it.each([
     { platform: "android", fromPlay: true, source: LicenceSource.PLAY_STORE, manager: SubscriptionManager.PLAY_STORE },
     { platform: "android", fromPlay: true, source: LicenceSource.APP_STORE, manager: SubscriptionManager.ELSEWHERE },
-    { platform: "android", fromPlay: true, source: LicenceSource.GUMROAD, manager: SubscriptionManager.ELSEWHERE },
     { platform: "android", fromPlay: false, source: LicenceSource.PLAY_STORE, manager: SubscriptionManager.ELSEWHERE },
-    { platform: "android", fromPlay: false, source: LicenceSource.GUMROAD, manager: SubscriptionManager.GUMROAD },
     { platform: "ios", fromPlay: false, source: LicenceSource.APP_STORE, manager: SubscriptionManager.APP_STORE },
     { platform: "ios", fromPlay: false, source: LicenceSource.PLAY_STORE, manager: SubscriptionManager.ELSEWHERE },
     { platform: "web", fromPlay: false, source: LicenceSource.PLAY_STORE, manager: SubscriptionManager.ELSEWHERE },
-    { platform: "web", fromPlay: false, source: LicenceSource.GUMROAD, manager: SubscriptionManager.GUMROAD },
+    { platform: "web", fromPlay: false, source: null, manager: SubscriptionManager.ELSEWHERE },
   ] as const)(
     "manages a $source subscription via $manager on $platform (from Play: $fromPlay)",
     ({ platform, fromPlay, source, manager }) => {

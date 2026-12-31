@@ -21,7 +21,7 @@ const SNAPSHOT_MAX_AGE = 15 * 60 * 1000;
 const BACKGROUND_POLL_INTERVAL = 30 * 1000;
 
 /**
- * Handles state related to checkout, via Gumroad or an app store
+ * Handles state related to checkout, via an app store
  */
 export function useBillingReturn(): {
   activeDialog: ActiveBillingDialog | null;

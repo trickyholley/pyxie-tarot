@@ -24,6 +24,7 @@ workflows:
         XCODE_PROJECT: "frontend/apps/app/ios/App/App.xcodeproj"
         XCODE_SCHEME: "App"
         APP_STORE_APPLE_ID: 6814656468
+        APP_STORE_CONNECT_ALTOOL_ADDITIONAL_ARGUMENTS: "--apple-id 6814656468"
       node: 26
       xcode: latest
     scripts:

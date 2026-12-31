@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+import jwt
 import pytest
 from fastapi import HTTPException
-from jose import jwt
 
 from app.core.security import (
     ALGORITHM,
@@ -49,7 +49,7 @@ def test_decode_garbage_token_raises_401():
 
 
 def test_decode_token_signed_with_wrong_key_raises_401():
-    bad_token = jwt.encode({"sub": "user-123"}, "a-different-secret", algorithm=ALGORITHM)
+    bad_token = jwt.encode({"sub": "user-123"}, "a-different-secret-that-is-32-bytes-or-longer", algorithm=ALGORITHM)
     with pytest.raises(HTTPException) as exc_info:
         decode_access_token(bad_token)
     assert exc_info.value.status_code == 401

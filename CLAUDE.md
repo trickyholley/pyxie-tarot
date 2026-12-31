@@ -114,6 +114,5 @@ reach them on deploy. Only native changes (plugins, permissions, icons) need a s
 
 Revisit if the reasoning stops holding:
 
-- **`ecdsa`, GHSA-wj6h-64fc-37mp**: auth is HS256 only, with no EC signing. Revisit before RS256/ES256.
 - **CodeQL `py/clear-text-logging-sensitive-data` in `core/email.py`**: without a `RESEND_KEY`, emails are logged with
   their tokens so devs can use those flows. Never happens in prod.

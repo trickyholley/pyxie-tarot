@@ -10,4 +10,5 @@ overrides:
   # Pinned - rolldown floats independently of vite and can silently regress apps/app's
   # chunk splitting on a routine install. See issue/PR history before bumping.
   rolldown: 1.6.0
+  # @capacitor/assets@4.0.0 pins 5.4.2, which pulls in vulnerable css-what and domutils versions.
   "@capacitor/assets>node-html-parser": ^9.1.0

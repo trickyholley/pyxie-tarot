@@ -24,6 +24,8 @@ APP_SECRET_KEY_ARN="arn:aws:secretsmanager:us-east-1:024253330683:secret:pyxie-t
 RESEND_KEY_ARN="arn:aws:secretsmanager:us-east-1:024253330683:secret:pyxie-tarot/resend-key-PpBsy6"
 REVENUECAT_WEBHOOK_AUTH_ID="pyxie-tarot/revenuecat-webhook-auth"
 REVENUECAT_SECRET_API_KEY_ID="pyxie-tarot/revenuecat-secret-api-key"
+STRIPE_SECRET_KEY_ID="pyxie-tarot/stripe-secret-key"
+STRIPE_WEBHOOK_SECRET_ID="pyxie-tarot/stripe-webhook-secret"
 AWS_REGION="us-east-1"
 DIARY_PHOTOS_BUCKET="pyxie-tarot-diary-photos-024253330683"
 
@@ -46,6 +48,8 @@ SECRET_KEY=$(aws secretsmanager get-secret-value --secret-id "$APP_SECRET_KEY_AR
 RESEND_KEY=$(aws secretsmanager get-secret-value --secret-id "$RESEND_KEY_ARN" --region "$AWS_REGION" --query SecretString --output text)
 REVENUECAT_WEBHOOK_AUTH=$(aws secretsmanager get-secret-value --secret-id "$REVENUECAT_WEBHOOK_AUTH_ID" --region "$AWS_REGION" --query SecretString --output text)
 REVENUECAT_SECRET_API_KEY=$(aws secretsmanager get-secret-value --secret-id "$REVENUECAT_SECRET_API_KEY_ID" --region "$AWS_REGION" --query SecretString --output text)
+STRIPE_SECRET_KEY=$(aws secretsmanager get-secret-value --secret-id "$STRIPE_SECRET_KEY_ID" --region "$AWS_REGION" --query SecretString --output text)
+STRIPE_WEBHOOK_SECRET=$(aws secretsmanager get-secret-value --secret-id "$STRIPE_WEBHOOK_SECRET_ID" --region "$AWS_REGION" --query SecretString --output text)
 
 cat > .env <<ENVEOF
 DATABASE_URL=postgresql+asyncpg://${DB_USER}:${DB_PASS}@${RDS_ENDPOINT}:5432/${DB_NAME}?ssl=require
@@ -64,6 +68,10 @@ REDIS_URL=redis://redis:6379/0
 REVENUECAT_WEBHOOK_AUTH=${REVENUECAT_WEBHOOK_AUTH}
 REVENUECAT_SECRET_API_KEY=${REVENUECAT_SECRET_API_KEY}
 REVENUECAT_PROJECT_ID=proj5aee96ac
+STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY}
+STRIPE_WEBHOOK_SECRET=${STRIPE_WEBHOOK_SECRET}
+STRIPE_PERPETUAL_PRICE_ID=price_1Uspzk2YK2HPrrrLod71SLYv
+STRIPE_MONTHLY_PRICE_ID=price_1Usppo2YK2HPrrrL7V5H6WBs
 ENVEOF
 
 chmod 600 .env

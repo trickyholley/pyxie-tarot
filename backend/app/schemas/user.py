@@ -32,6 +32,7 @@ class Licence(enum.StrEnum):
 class LicenceSource(enum.StrEnum):
     APP_STORE = "app_store"
     PLAY_STORE = "play_store"
+    STRIPE = "stripe"
 
 
 class ClientType(enum.StrEnum):

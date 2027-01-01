@@ -10,8 +10,8 @@ from fastapi import HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
-from app.core.billing import events, licence
-from app.core.billing.revenuecat import LICENCE_ENTITLEMENT, from_milliseconds, licence_source, require_configured
+from app.core.billing import events, licence, require_configured
+from app.core.billing.revenuecat import LICENCE_ENTITLEMENT, from_milliseconds, licence_source
 from app.models.user import User
 from app.schemas.user import Licence, LicenceSource
 

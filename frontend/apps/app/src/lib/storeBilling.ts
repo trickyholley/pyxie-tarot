@@ -13,7 +13,7 @@ const apiKey = (): string | undefined => {
 
 export const storeLicenceSource = (): LicenceSource => (isIos() ? LicenceSource.APP_STORE : LicenceSource.PLAY_STORE);
 
-export const STORE_SUBSCRIPTIONS_URLS: Record<LicenceSource, string> = {
+export const STORE_SUBSCRIPTIONS_URLS: Partial<Record<LicenceSource, string>> = {
   [LicenceSource.APP_STORE]: "https://apps.apple.com/account/subscriptions",
   [LicenceSource.PLAY_STORE]: "https://play.google.com/store/account/subscriptions?package=live.pyxietarot.app",
 };

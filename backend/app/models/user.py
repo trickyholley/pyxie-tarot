@@ -131,7 +131,7 @@ class User(TimestampedModel):
         return [source for source in LicenceSource if self.subscription_id(source) is not None]
 
     def subscription_id(self, source: LicenceSource) -> str | None:
-        return getattr(self, f"{source}_subscription_id")
+        return getattr(self, f"{source}_subscription_id", None)
 
     def set_subscription_id(self, source: LicenceSource, subscription_id: str | None) -> None:
         setattr(self, f"{source}_subscription_id", subscription_id)

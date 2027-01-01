@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import "@/i18n";
 import type { User } from "@pyxie/api-client";
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { LoadingProvider, useAuth } from "@pyxie/providers";
 import { makeTestUser, mockAuthValue } from "@pyxie/providers/src/testUtils.ts";
 import { render } from "@testing-library/react";
@@ -14,6 +14,7 @@ import SupporterSettings from "../src/SupporterSettings";
 export function renderSettings(
   userOverrides: Partial<User>,
   initialEntries: ComponentProps<typeof MemoryRouter>["initialEntries"] = ["/settings/supporter"],
+  siblings?: ReactNode,
 ) {
   vi.mocked(useAuth).mockReturnValue(mockAuthValue({ user: makeTestUser(userOverrides) }));
   const headers: (HeaderConfig | null)[] = [];
@@ -23,6 +24,7 @@ export function renderSettings(
         <LoadingProvider>
           <BillingReturnProvider>
             <SupporterSettings />
+            {siblings}
           </BillingReturnProvider>
         </LoadingProvider>
       </HeaderContext.Provider>

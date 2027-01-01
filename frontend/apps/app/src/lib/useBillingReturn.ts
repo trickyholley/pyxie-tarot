@@ -26,6 +26,7 @@ const BACKGROUND_POLL_INTERVAL = 30 * 1000;
 export function useBillingReturn(): {
   activeDialog: ActiveBillingDialog | null;
   outcome: BillingOutcome | null;
+  showOutcome: (outcome: BillingOutcome) => void;
   dismissOutcome: () => void;
   dismissPending: () => void;
   dismissRedundant: () => void;
@@ -108,6 +109,7 @@ export function useBillingReturn(): {
   return {
     activeDialog,
     outcome,
+    showOutcome: setOutcome,
     dismissOutcome: useCallback(() => setOutcome(null), []),
     dismissPending: useCallback(() => setPendingDialogOpen(false), []),
     dismissRedundant: useCallback(() => setRedundantNoticeDismissed(true), []),

@@ -2,6 +2,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const CI = !!process.env.CI;
+const A11Y = !!process.env.A11Y;
 
 // Firefox is the default browser for this suite - it runs every spec. Chromium only picks up
 // specs/tests tagged @smoke (see tests/*.spec.ts), so cross-browser coverage grows deliberately
@@ -30,7 +31,7 @@ export default defineConfig({
       testMatch: /.*\.spec\.ts/,
       grep: /@smoke/,
     },
-    ...(process.env.A11Y
+    ...(A11Y
       ? [
           { name: "a11y-seed", testMatch: /a11y-seed\.ts/ },
           {
@@ -59,18 +60,24 @@ export default defineConfig({
       env: { RESEND_KEY: "", RATE_LIMIT_MULTIPLIER: "1000" },
     },
     {
-      command: "pnpm --filter @pyxie/app dev",
+      command: A11Y
+        ? "pnpm --filter @pyxie/app exec vite build && pnpm --filter @pyxie/app exec vite preview --port 5173 --strictPort --open false"
+        : "pnpm --filter @pyxie/app dev",
       cwd: "..",
       url: "http://localhost:5173",
       reuseExistingServer: !CI,
       timeout: 60_000,
     },
-    {
-      command: "pnpm --filter @pyxie/admin dev",
-      cwd: "..",
-      url: "http://localhost:5174",
-      reuseExistingServer: !CI,
-      timeout: 60_000,
-    },
+    ...(A11Y
+      ? []
+      : [
+          {
+            command: "pnpm --filter @pyxie/admin dev",
+            cwd: "..",
+            url: "http://localhost:5174",
+            reuseExistingServer: !CI,
+            timeout: 60_000,
+          },
+        ]),
   ],
 });

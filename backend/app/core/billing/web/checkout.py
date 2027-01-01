@@ -128,7 +128,7 @@ def _apply_status(
         and user.licence_source is LicenceSource.STRIPE
         and user.perpetual_purchase_id == payment.id
     ):
-        licence.revoke_licence(user, datetime.fromtimestamp(payment.latest_charge.created, UTC))
+        licence.revoke_perpetual(user, datetime.fromtimestamp(payment.latest_charge.created, UTC))
     checkout.status = current
 
 

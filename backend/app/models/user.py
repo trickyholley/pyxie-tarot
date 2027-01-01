@@ -115,10 +115,15 @@ class User(TimestampedModel):
     @property
     def arcana_step(self) -> int:
         """How far along the journey, 0 (the Fool) to 21 (the World)."""
-        step = self.arcana_months_banked
-        if self.arcana_anchor_at is not None:
-            step += whole_months_between(self.arcana_anchor_at, self.stretch_end)
-        return min(MAX_ARCANA_STEP, step)
+        return self.arcana_step_at(self.stretch_end)
+
+    def arcana_step_at(self, moment: datetime) -> int:
+        """The step reached by `moment` in the running stretch. Any stretch starts at the Magician or later, which
+        isn't banked until it closes, so a refund can tell whether the purchase is what left the Fool behind."""
+        if self.arcana_anchor_at is None:
+            return min(MAX_ARCANA_STEP, self.arcana_months_banked)
+        elapsed = whole_months_between(self.arcana_anchor_at, moment)
+        return min(MAX_ARCANA_STEP, max(1, self.arcana_months_banked) + elapsed)
 
     @property
     def arcana(self) -> TarotCard:

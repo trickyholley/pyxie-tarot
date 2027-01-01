@@ -19,7 +19,8 @@ from app.schemas.user import UserRead
 router = APIRouter(prefix="/billing", tags=["billing"])
 
 
-@router.post("/revenuecat/webhook", status_code=status.HTTP_204_NO_CONTENT)
+# RevenueCat resends an event unless the reply is exactly 200.
+@router.post("/revenuecat/webhook", status_code=status.HTTP_200_OK)
 async def revenuecat_webhook(
     request: Request,
     db: Annotated[AsyncSession, Depends(get_db_session)],

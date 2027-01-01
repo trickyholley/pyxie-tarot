@@ -28,6 +28,7 @@ class FakeStripe:
         self.retrieve_async = AsyncMock(side_effect=self._retrieve)
         self.expire_async = AsyncMock(side_effect=lambda session_id: self.set(session_id, status="expired", url=None))
         self.charge_metadata = {}
+        self.charged_at = int(time.time())
         self.charge_fields = {"refunded": False}
         self.dispute_status = None
         charges = SimpleNamespace(retrieve_async=AsyncMock(side_effect=self._retrieve_charge))
@@ -128,7 +129,7 @@ class FakeStripe:
         self.sessions[session_id].update(fields)
 
     def complete(self, session_id, *, payment_status="paid", intent_status="succeeded", refunded=False):
-        charge = {"id": "ch_test", "object": "charge", "refunded": refunded, "created": int(time.time())}
+        charge = {"id": "ch_test", "object": "charge", "refunded": refunded, "created": self.charged_at}
         charge["disputed"] = self.dispute_status is not None
         intent = {"id": f"pi_{session_id}", "status": intent_status, "latest_charge": charge}
         self.set(session_id, status="complete", payment_status=payment_status, payment_intent=intent, url=None)

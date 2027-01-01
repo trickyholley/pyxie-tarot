@@ -6,6 +6,7 @@ from app.schemas.user import LicenceSource
 MONTHLY_PRODUCT_ID = "arcana_monthly"
 PERPETUAL_PRODUCT_ID = "arcana_perpetual"
 LICENCE_ENTITLEMENT = "pyxie_path"
+PAYMENT_EVENTS = ("INITIAL_PURCHASE", "RENEWAL", "REFUND_REVERSED")
 STORE_SOURCES = (LicenceSource.APP_STORE, LicenceSource.PLAY_STORE)
 
 

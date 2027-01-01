@@ -34,7 +34,7 @@ async def test_webhook_is_unavailable_until_configured(client, make_user, monkey
 async def test_webhook_ignores_unknown_user(client):
     response = await post_event(client, revenuecat_event("INITIAL_PURCHASE", "00000000-0000-0000-0000-000000000000"))
 
-    assert response.status_code == 204
+    assert response.status_code == 200
 
 
 async def test_initial_purchase_starts_an_app_store_subscription(client, make_user, db_session):
@@ -45,7 +45,7 @@ async def test_initial_purchase_starts_an_app_store_subscription(client, make_us
         client, revenuecat_event("INITIAL_PURCHASE", user.id, expiration_at_ms=milliseconds(expires_at))
     )
 
-    assert response.status_code == 204
+    assert response.status_code == 200
     row = await user_row(db_session, user.id)
     assert row.licence is Licence.SUBSCRIPTION
     assert row.licence_source is LicenceSource.APP_STORE
@@ -134,7 +134,7 @@ async def test_webhook_ignores_a_redelivered_event(client, make_user, db_session
 
     response = await post_event(client, payload)
 
-    assert response.status_code == 204
+    assert response.status_code == 200
     row = await user_row(db_session, user.id)
     assert row.licence is Licence.NONE
 
@@ -145,7 +145,7 @@ async def test_webhook_logs_an_unhandled_event(client, make_user, db_session):
 
     response = await post_event(client, payload)
 
-    assert response.status_code == 204
+    assert response.status_code == 200
     event = await db_session.scalar(select(BillingEvent).where(BillingEvent.user_id == user.id))
     assert event.source is LicenceSource.APP_STORE
     assert event.event_id == payload["event"]["id"]
@@ -157,7 +157,7 @@ async def test_webhook_ignores_an_unsupported_store(client, make_user, db_sessio
 
     response = await post_event(client, revenuecat_event("INITIAL_PURCHASE", user.id, store="AMAZON"))
 
-    assert response.status_code == 204
+    assert response.status_code == 200
     row = await user_row(db_session, user.id)
     assert row.licence is Licence.NONE
     assert await db_session.scalar(select(BillingEvent).where(BillingEvent.user_id == user.id)) is None

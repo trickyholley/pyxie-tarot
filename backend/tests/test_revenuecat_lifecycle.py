@@ -118,20 +118,29 @@ async def test_subscription_refund_takes_back_the_refunded_month(client, make_us
     assert row.arcana_step == 5
 
 
-async def test_perpetual_refund_takes_back_every_step_since_purchase(client, make_user, db_session):
+@pytest.mark.parametrize(
+    ("banked", "days_subscribed_before", "expected_step"),
+    [(0, 0, 0), (1, 0, 1), (4, 0, 4), (1, 40, 2)],
+    ids=["first purchase", "after one paid month", "after a past subscription", "during a subscription"],
+)
+async def test_perpetual_refund_returns_to_the_step_held_at_purchase(
+    client, make_user, db_session, banked, days_subscribed_before, expected_step
+):
+    purchased_at = datetime.now(UTC) - timedelta(days=50)
     user = await make_user(
         licence=Licence.PERPETUAL,
         licence_source=LicenceSource.APP_STORE,
-        arcana_months_banked=1,
-        arcana_anchor_at=datetime.now(UTC) - timedelta(days=40),
+        arcana_months_banked=banked,
+        arcana_anchor_at=purchased_at - timedelta(days=days_subscribed_before),
         perpetual_purchase_id=TRANSACTION_ID,
     )
+    assert user.arcana_step > expected_step
     payload = revenuecat_event(
         "CANCELLATION",
         user.id,
         product_id=PERPETUAL_PRODUCT_ID,
         cancel_reason="CUSTOMER_SUPPORT",
-        purchased_at_ms=milliseconds(datetime.now(UTC) - timedelta(days=40)),
+        purchased_at_ms=milliseconds(purchased_at),
         expiration_at_ms=None,
     )
 
@@ -139,7 +148,7 @@ async def test_perpetual_refund_takes_back_every_step_since_purchase(client, mak
 
     row = await user_row(db_session, user.id)
     assert row.licence is Licence.NONE
-    assert row.arcana_step == 0
+    assert row.arcana_step == expected_step
 
 
 async def test_perpetual_refund_spares_a_perpetual_licence_earned_at_the_world(client, make_user, db_session):
@@ -161,6 +170,17 @@ async def test_perpetual_refund_spares_a_perpetual_licence_earned_at_the_world(c
     assert row.arcana_step == MAX_ARCANA_STEP
 
 
+async def test_refunding_a_perpetual_bought_at_the_world_keeps_the_earned_licence(client, make_user, db_session):
+    user = await make_user(**app_store_subscriber(arcana_months_banked=MAX_ARCANA_STEP))
+    purchase = {"product_id": PERPETUAL_PRODUCT_ID, "expiration_at_ms": None}
+
+    await post_event(client, revenuecat_event("NON_RENEWING_PURCHASE", user.id, **purchase))
+    await post_event(client, revenuecat_event("CANCELLATION", user.id, cancel_reason="CUSTOMER_SUPPORT", **purchase))
+
+    row = await user_row(db_session, user.id)
+    assert (row.licence, row.arcana_step) == (Licence.PERPETUAL, MAX_ARCANA_STEP)
+
+
 async def test_reversed_perpetual_refund_restores_the_licence(client, make_user, db_session):
     user = await make_user()
     payload = revenuecat_event("REFUND_REVERSED", user.id, product_id=PERPETUAL_PRODUCT_ID, expiration_at_ms=None)
@@ -172,27 +192,16 @@ async def test_reversed_perpetual_refund_restores_the_licence(client, make_user,
     assert row.perpetual_purchase_id == TRANSACTION_ID
 
 
-async def test_reversed_subscription_refund_restores_the_subscription(client, make_user, db_session):
-    user = await make_user(arcana_months_banked=2, app_store_subscription_id=SUBSCRIPTION_ID)
+async def test_reversed_subscription_refund_restores_the_subscription_and_its_step(client, make_user, db_session):
+    user = await make_user(**app_store_subscriber(arcana_anchor_at=None))
+    await post_event(client, revenuecat_event("CANCELLATION", user.id, cancel_reason="CUSTOMER_SUPPORT"))
+    row = await user_row(db_session, user.id)
+    assert (row.licence, row.arcana_step) == (Licence.NONE, 2)
 
     await post_event(client, revenuecat_event("REFUND_REVERSED", user.id))
 
     row = await user_row(db_session, user.id)
-    assert row.licence is Licence.SUBSCRIPTION
-    assert row.licence_is_active is True
-    assert row.arcana_step == 2
-
-
-async def test_reversal_after_expiry_counts_no_months_until_the_next_renewal(client, make_user, db_session):
-    user = await make_user(arcana_months_banked=2, app_store_subscription_id=SUBSCRIPTION_ID)
-    expired_at = datetime.now(UTC) - timedelta(days=45)
-    await post_event(client, revenuecat_event("REFUND_REVERSED", user.id, expiration_at_ms=milliseconds(expired_at)))
-
-    await post_event(client, revenuecat_event("RENEWAL", user.id))
-
-    row = await user_row(db_session, user.id)
-    assert row.licence_is_active is True
-    assert row.arcana_step == 2
+    assert (row.licence, row.licence_is_active, row.arcana_step) == (Licence.SUBSCRIPTION, True, 3)
 
 
 async def test_refund_never_touches_a_comp_licence(client, make_user, db_session):

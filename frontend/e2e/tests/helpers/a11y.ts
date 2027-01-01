@@ -32,7 +32,7 @@ export async function forceTheme(page: Page, { name, glass }: ThemeVariant): Pro
 
 /** Fails with a readable per-node summary when axe finds any WCAG A/AA violation on the current page. */
 export async function expectNoViolations(page: Page, rules?: string[]): Promise<void> {
-  const builder = new AxeBuilder({ page });
+  const builder = new AxeBuilder({ page }).setLegacyMode();
   const scoped = rules ? builder.withRules(rules) : builder.withTags(["wcag2a", "wcag2aa", "wcag21aa"]);
   const { violations } = await scoped.analyze();
   const summary = violations.map(({ id, impact, help, nodes }) => ({

@@ -78,3 +78,35 @@ resource "aws_secretsmanager_secret_version" "revenuecat_secret_api_key" {
   secret_id     = aws_secretsmanager_secret.revenuecat_secret_api_key.id
   secret_string = var.revenuecat_secret_api_key
 }
+
+variable "stripe_secret_key" {
+  description = "Stripe live secret key. Set in terraform.tfvars, never committed."
+  type        = string
+  sensitive   = true
+}
+
+resource "aws_secretsmanager_secret" "stripe_secret_key" {
+  name        = "pyxie-tarot/stripe-secret-key"
+  description = "Stripe secret key - see backend/app/core/billing/web"
+}
+
+resource "aws_secretsmanager_secret_version" "stripe_secret_key" {
+  secret_id     = aws_secretsmanager_secret.stripe_secret_key.id
+  secret_string = var.stripe_secret_key
+}
+
+variable "stripe_webhook_secret" {
+  description = "Stripe live webhook signing secret. Set in terraform.tfvars, never committed."
+  type        = string
+  sensitive   = true
+}
+
+resource "aws_secretsmanager_secret" "stripe_webhook_secret" {
+  name        = "pyxie-tarot/stripe-webhook-secret"
+  description = "Stripe webhook signing secret - see backend/app/core/billing/web/webhook.py"
+}
+
+resource "aws_secretsmanager_secret_version" "stripe_webhook_secret" {
+  secret_id     = aws_secretsmanager_secret.stripe_webhook_secret.id
+  secret_string = var.stripe_webhook_secret
+}

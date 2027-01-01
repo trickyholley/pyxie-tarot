@@ -133,6 +133,8 @@ resource "aws_iam_role_policy" "backend_secrets" {
         aws_secretsmanager_secret.resend_key.arn,
         aws_secretsmanager_secret.revenuecat_webhook_auth.arn,
         aws_secretsmanager_secret.revenuecat_secret_api_key.arn,
+        aws_secretsmanager_secret.stripe_secret_key.arn,
+        aws_secretsmanager_secret.stripe_webhook_secret.arn,
       ]
     }]
   })

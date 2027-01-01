@@ -25,7 +25,7 @@ pnpm --filter @pyxie/app prerender
 # from this list since it overwrites dist/index.html in place and needs no special handling.
 EXTENSIONLESS_ROUTES=(privacy-policy forgot-password reset-password resend-confirmation contact changelog terms-of-service acknowledgements)
 # How long superseded hashed assets stay up, so tabs/WebViews still running an older build can keep lazy-loading.
-ASSET_RETENTION="7 days ago"
+ASSET_RETENTION="90 days ago"
 
 # Hashed assets go up first (immutable, never deleted here) so no live HTML ever points at a missing file,
 # then HTML and other unhashed files with no-cache so clients always revalidate them.

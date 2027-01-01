@@ -18,6 +18,7 @@ import { loadNamespaces } from "@/i18n.ts";
 import FontLoader from "./components/FontLoader.tsx";
 import NativeVersionGate from "./components/NativeVersionGate.tsx";
 import Home from "./Home.tsx";
+import { installBuildUpdate } from "./lib/buildUpdate.ts";
 import { hasSession, homeRoute } from "./lib/homeRoute.ts";
 import { useNativeBackButton } from "./lib/nativeBackButton.ts";
 import { AppRoute } from "./lib/routes.ts";
@@ -255,6 +256,8 @@ const router = createBrowserRouter([
     ],
   },
 ]);
+
+installBuildUpdate(router);
 
 export default function Router() {
   return <RouterProvider router={router} />;

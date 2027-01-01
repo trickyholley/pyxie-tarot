@@ -52,7 +52,7 @@ try {
   const page = await browser.newPage();
   for (const route of ROUTES) {
     await page.goto(new URL(route, baseUrl).href, { waitUntil: "networkidle" });
-    const html = await page.content();
+    const html = (await page.content()).replaceAll(baseUrl, "/");
 
     const outPath = join(appRoot, "dist", route === "/" ? "index.html" : route.replace(/^\//, ""));
     await mkdir(dirname(outPath), { recursive: true });

@@ -126,9 +126,22 @@ function refreshAccessToken(): Promise<string | null> {
   return refreshPromise;
 }
 
+let pendingRequests = 0;
+
+export const hasPendingRequests = (): boolean => pendingRequests > 0;
+
 /** `fetch` wrapper that attaches the stored auth token and throws `ApiError` on a non-2xx response.
  * A 401 triggers one silent refresh-and-retry (see `refreshAccessToken`) before giving up. */
-export async function apiFetch(path: string, options: FetchOptions = {}, isRetry = false): Promise<Response> {
+export async function apiFetch(path: string, options: FetchOptions = {}): Promise<Response> {
+  pendingRequests++;
+  try {
+    return await sendRequest(path, options);
+  } finally {
+    pendingRequests--;
+  }
+}
+
+async function sendRequest(path: string, options: FetchOptions, isRetry = false): Promise<Response> {
   const { headers = {}, ...rest } = options;
 
   const finalHeaders: Record<string, string> = {
@@ -148,7 +161,7 @@ export async function apiFetch(path: string, options: FetchOptions = {}, isRetry
   if (res.status === 401 && !isRetry && !path.endsWith("/auth/refresh") && getRefreshToken()) {
     const newAccessToken = await refreshAccessToken();
     if (newAccessToken) {
-      return apiFetch(path, options, true);
+      return sendRequest(path, options, true);
     }
   }
 

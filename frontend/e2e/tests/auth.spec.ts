@@ -22,7 +22,13 @@ test("sign up, log out, then log back in @smoke", async ({ page }) => {
   await page.locator('button[type="submit"]').click();
 
   await expect(page).toHaveURL(`${APP_URL}/home`);
+  const welcomeDialog = page.getByRole("dialog", { name: "Welcome to Pyxie Tarot!" });
+  await expect(welcomeDialog).toBeVisible();
+  await welcomeDialog.getByRole("button", { name: "Enter" }).click();
   await expect(page.getByText(`Welcome, ${creds.username}.`)).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(`Welcome, ${creds.username}.`)).toBeVisible();
+  await expect(welcomeDialog).toBeHidden();
 
   await page.goto(`${APP_URL}/settings`);
   await page.getByRole("button", { name: "Log out" }).click();
@@ -34,4 +40,5 @@ test("sign up, log out, then log back in @smoke", async ({ page }) => {
 
   await expect(page).toHaveURL(`${APP_URL}/home`);
   await expect(page.getByText(`Welcome, ${creds.username}.`)).toBeVisible();
+  await expect(welcomeDialog).toBeHidden();
 });

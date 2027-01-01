@@ -10,6 +10,7 @@ import {
   errorMessage,
   getRefreshToken,
   getToken,
+  hasPendingRequests,
   isTokenExpired,
   setRefreshToken,
   setToken,
@@ -223,6 +224,31 @@ describe("apiFetch", () => {
     expect(thingsCallCount).toBe(2);
     expect(getToken()).toBe("new-token");
     expect(getRefreshToken()).toBe("new-refresh-token");
+  });
+
+  it("counts as pending until the refresh is stored and the retry finishes", async () => {
+    setToken("expired-token");
+    setRefreshToken("valid-refresh-token");
+
+    const refresh = Promise.withResolvers<Response>();
+    const retry = Promise.withResolvers<Response>();
+    vi.mocked(fetch)
+      .mockResolvedValueOnce(new Response(null, { status: 401 }))
+      .mockReturnValueOnce(refresh.promise)
+      .mockReturnValueOnce(retry.promise);
+
+    const request = apiFetch("/things");
+    await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
+    expect(hasPendingRequests()).toBe(true);
+
+    refresh.resolve(new Response(JSON.stringify({ access_token: "new-token", refresh_token: "new-refresh-token" })));
+    await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(3));
+    expect(getRefreshToken()).toBe("new-refresh-token");
+    expect(hasPendingRequests()).toBe(true);
+
+    retry.resolve(new Response());
+    await request;
+    expect(hasPendingRequests()).toBe(false);
   });
 
   it("shares one refresh call across concurrent 401s", async () => {

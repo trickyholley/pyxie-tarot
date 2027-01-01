@@ -42,7 +42,9 @@ export function useStoreBilling(enabled: boolean) {
     run(async () => {
       if (!user || !packages) return;
       await identifyStoreUser(user.id);
-      if (await purchaseStorePackage(packages[path])) awaitPurchase(user);
+      if (!(await purchaseStorePackage(packages[path]))) return;
+      await billingAPI.syncStoreLicence().catch(() => null);
+      awaitPurchase(user);
     });
 
   const restore = () =>

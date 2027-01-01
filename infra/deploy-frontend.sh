@@ -10,8 +10,7 @@ APP_DISTRIBUTION_ID="E923JSII1L6S3"
 ADMIN_DISTRIBUTION_ID="EMX8JYBJU2BDH"
 API_BASE_URL="https://api.pyxietarot.live/api/v1"
 REVENUECAT_APPLE_API_KEY="appl_tiYrKCtwGGVLUudwLfjkbahsnlA"
-# Empty until RevenueCat's Play Store app is set up.
-REVENUECAT_GOOGLE_API_KEY=""
+REVENUECAT_GOOGLE_API_KEY="goog_fYNXoTLdPMWwlvqRAKEOccGOnja"
 
 cd "$(dirname "$0")/../frontend"
 

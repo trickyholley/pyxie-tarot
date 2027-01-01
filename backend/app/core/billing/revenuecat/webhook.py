@@ -18,6 +18,7 @@ from app.core.billing.revenuecat import (
     PERPETUAL_PRODUCT_ID,
     from_milliseconds,
     licence_source,
+    subscription_id,
 )
 from app.models.user import User
 from app.schemas.user import Licence, LicenceSource
@@ -63,7 +64,7 @@ async def _user_for_event(db: AsyncSession, event: dict[str, Any]) -> User | Non
             user_id = uuid.UUID(app_user_id)
         except (TypeError, ValueError):
             continue
-        return await db.scalar(select(User).where(User.id == user_id))
+        return await db.scalar(select(User).where(User.id == user_id).with_for_update())
     return None
 
 
@@ -71,11 +72,15 @@ def _product_id(event: dict[str, Any]) -> str:
     return (event.get("product_id") or "").split(":")[0]
 
 
+def _subscription_id(event: dict[str, Any]) -> str:
+    return subscription_id(event["original_transaction_id"])
+
+
 def _is_backing_subscription(user: User, source: LicenceSource, event: dict[str, Any]) -> bool:
     return (
         user.licence is Licence.SUBSCRIPTION
         and user.licence_source is source
-        and user.subscription_id(source) == event.get("original_transaction_id")
+        and user.subscription_id(source) == _subscription_id(event)
     )
 
 
@@ -96,7 +101,7 @@ def _sync_purchase(user: User, source: LicenceSource, event: dict[str, Any]) -> 
 
     if _is_backing_subscription(user, source, event) and _is_superseded_expiry(user, event):
         return
-    user.set_subscription_id(source, event.get("original_transaction_id"))
+    user.set_subscription_id(source, _subscription_id(event))
     if user.licence_is_permanent:
         return
     expires_at = from_milliseconds(event["expiration_at_ms"])
@@ -117,7 +122,7 @@ def _sync_cancellation(user: User, source: LicenceSource, event: dict[str, Any])
 
     if _is_backing_subscription(user, source, event):
         user.licence_cancels_at_period_end = True
-    elif user.licence_is_permanent and user.subscription_id(source) == event.get("original_transaction_id"):
+    elif user.licence_is_permanent and user.subscription_id(source) == _subscription_id(event):
         user.set_subscription_id(source, None)
 
 
@@ -144,5 +149,5 @@ def _sync_expiration(user: User, source: LicenceSource, event: dict[str, Any]) -
         if _is_superseded_expiry(user, event):
             return
         licence.end_subscription(user)
-    if user.subscription_id(source) == event.get("original_transaction_id"):
+    if user.subscription_id(source) == _subscription_id(event):
         user.set_subscription_id(source, None)

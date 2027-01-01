@@ -8,6 +8,9 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.os.Build
+import android.util.SizeF
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import java.io.File
@@ -20,6 +23,8 @@ private const val CACHE_BITMAP_FILE_NAME = "widget_today.png"
 private const val CACHE_TITLE_KEY = "title"
 private const val CACHE_SUBTITLE_KEY = "subtitle"
 private const val CACHE_TARGET_KEY = "target_path"
+
+private const val COMPACT_TITLE_SP = 12f
 
 private const val DEFAULT_TITLE = "Pyxie Tarot"
 private const val DEFAULT_SUBTITLE = "Reading the cards…"
@@ -87,6 +92,16 @@ private fun cacheBitmapState(context: Context, bitmap: Bitmap, targetPath: Strin
 }
 
 private fun messageViews(context: Context, title: String, subtitle: String, targetPath: String): RemoteViews {
+    val fullViews = fullMessageViews(context, title, subtitle, targetPath)
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return fullViews
+
+    val compactViews = fullMessageViews(context, title, subtitle, targetPath)
+    compactViews.setTextViewTextSize(R.id.widget_title, TypedValue.COMPLEX_UNIT_SP, COMPACT_TITLE_SP)
+    compactViews.setViewVisibility(R.id.widget_subtitle, View.GONE)
+    return RemoteViews(mapOf(SizeF(40f, 40f) to compactViews, SizeF(100f, 110f) to fullViews))
+}
+
+private fun fullMessageViews(context: Context, title: String, subtitle: String, targetPath: String): RemoteViews {
     val views = baseWidgetViews(context, targetPath)
     views.setTextViewText(R.id.widget_title, title)
     views.setTextViewText(R.id.widget_subtitle, subtitle)
@@ -106,7 +121,11 @@ private fun bitmapViews(context: Context, bitmap: Bitmap, targetPath: String): R
 private fun baseWidgetViews(context: Context, targetPath: String): RemoteViews {
     val views = RemoteViews(context.packageName, R.layout.spread_widget)
 
-    val launchIntent = Intent(context, MainActivity::class.java).putExtra(EXTRA_TARGET_PATH, targetPath)
+    val launchIntent = Intent(context, MainActivity::class.java)
+        .setAction(Intent.ACTION_MAIN)
+        .addCategory(Intent.CATEGORY_LAUNCHER)
+        .putExtra(EXTRA_TARGET_PATH, targetPath)
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
     val pendingIntent =
         PendingIntent.getActivity(context, 0, launchIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     views.setOnClickPendingIntent(R.id.widget_root, pendingIntent)

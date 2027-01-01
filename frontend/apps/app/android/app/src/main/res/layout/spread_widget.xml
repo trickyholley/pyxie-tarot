@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- #E2D6BE/#0A0A0A are the default theme's spreadCanvas/foreground tokens (theme.ts's "Pyxie
+<!-- #7C577F/#FAFAFA are the default theme's primary/primaryForeground tokens (theme.ts's "Pyxie
      (Default)" seed, converted from OKLCH to sRGB) - fixed rather than following the user's active
      theme, since RemoteViews has no reach into the webview's CSS custom properties. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#E2D6BE"
-    android:padding="16dp">
+    android:background="#7C577F"
+    android:padding="6dp">
 
     <LinearLayout
         android:id="@+id/widget_message_group"
@@ -30,7 +30,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center"
-            android:textColor="#0A0A0A"
+            android:textColor="#FAFAFA"
             android:textSize="15sp"
             android:textStyle="bold" />
 
@@ -40,7 +40,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:gravity="center"
-            android:textColor="#0A0A0A"
+            android:textColor="#FAFAFA"
             android:alpha="0.7"
             android:textSize="11sp" />
 

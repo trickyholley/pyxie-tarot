@@ -12,7 +12,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
 from app.core.billing import events, licence, require_configured
-from app.core.billing.revenuecat import LICENCE_ENTITLEMENT, PAYMENT_EVENTS, from_milliseconds, licence_source
+from app.core.billing.revenuecat import (
+    LICENCE_ENTITLEMENT,
+    PAYMENT_EVENTS,
+    from_milliseconds,
+    licence_source,
+    subscription_id,
+)
 from app.models.billing_event import BillingEvent
 from app.models.user import User
 from app.schemas.user import Licence, LicenceSource
@@ -46,6 +52,7 @@ async def _list(client: httpx.AsyncClient, url: str) -> list[dict[str, Any]]:
 
 async def sync_from_revenuecat(db: AsyncSession, user: User) -> None:
     """Grants what RevenueCat says this user is entitled to but the backend is missing; never revokes."""
+    await db.refresh(user, with_for_update=True)
     customer = await fetch_customer(str(user.id))
     purchase = _licence_item(customer["purchases"], lambda item: item["status"] == "owned")
     subscription = _licence_item(customer["subscriptions"], lambda item: item["gives_access"])
@@ -86,7 +93,7 @@ async def _sync_subscription(db: AsyncSession, user: User, source: LicenceSource
     if backed_here and user.licence_expires_at is not None and user.licence_expires_at >= expires_at:
         return
     if not backed_here:
-        user.set_subscription_id(source, subscription["store_subscription_identifier"])
+        user.set_subscription_id(source, subscription_id(subscription["store_subscription_identifier"]))
     if await _is_month_counted(db, user, source, subscription["ends_at"]):
         licence.set_subscription(user, source, expires_at)
     else:

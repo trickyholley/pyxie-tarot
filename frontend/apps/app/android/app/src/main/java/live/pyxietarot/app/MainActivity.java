@@ -39,7 +39,7 @@ public class MainActivity extends BridgeActivity {
 
     /**
      * BridgeActivity.load() already routes the launch intent through here once the bridge/webview
-     * exist (both on cold start and on singleTask resume), so this is the one place a widget tap's
+     * exist (both on cold start and on singleTop resume), so this is the one place a widget tap's
      * {@link SpreadWidgetProviderKt#EXTRA_TARGET_PATH} needs handling - it fires after the bridge's
      * own default-page load, so this navigation wins.
      */

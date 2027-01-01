@@ -15,5 +15,9 @@ def licence_source(store: str | None) -> LicenceSource | None:
     return LicenceSource(source) if source in STORE_SOURCES else None
 
 
+def subscription_id(store_identifier: str) -> str:
+    return store_identifier.split("..")[0]
+
+
 def from_milliseconds(milliseconds: int) -> datetime:
     return datetime.fromtimestamp(milliseconds / 1000, UTC)

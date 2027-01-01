@@ -12,6 +12,7 @@ from app.core.billing.revenuecat.sync import fetch_customer
 from app.models.billing_event import BillingEvent
 from app.schemas.user import Licence, LicenceSource
 from tests.factories import user_row
+from tests.revenuecat_helpers import post_event, revenuecat_event
 
 SYNC_URL = "/api/v1/billing/revenuecat/sync"
 TRANSACTION_ID = "2000000123456790"
@@ -172,6 +173,30 @@ async def test_sync_starts_a_missing_play_store_subscription(
     assert row.licence is Licence.SUBSCRIPTION
     assert row.licence_source is LicenceSource.PLAY_STORE
     assert row.play_store_subscription_id == SUBSCRIPTION_TRANSACTION_ID
+
+
+@pytest.mark.parametrize("event_type", ["EXPIRATION", "CANCELLATION"])
+async def test_play_store_event_matches_a_subscription_synced_after_renewing(
+    client, make_user, auth_headers, db_session, revenuecat_customer, configure_revenuecat, event_type
+):
+    user = await make_user()
+    order_id = "GPA.3300-0000-0000-00000"
+    renewed = subscription(store="play_store") | {"store_subscription_identifier": f"{order_id}..3"}
+    revenuecat_customer(subscriptions=[renewed])
+    await client.post(SYNC_URL, headers=auth_headers(user))
+
+    event = revenuecat_event(
+        event_type,
+        user.id,
+        store="PLAY_STORE",
+        original_transaction_id=order_id,
+        expiration_at_ms=renewed["ends_at"],
+        cancel_reason="CUSTOMER_SUPPORT",
+    )
+    await post_event(client, event)
+
+    row = await user_row(db_session, user.id)
+    assert row.licence is Licence.NONE
 
 
 async def test_sync_extends_the_backing_subscription(client, make_user, auth_headers, db_session, revenuecat_customer):

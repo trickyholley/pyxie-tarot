@@ -42,6 +42,7 @@ describe("SupporterSettings on iOS", () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     vi.mocked(Capacitor.isNativePlatform).mockReturnValue(true);
+    vi.mocked(billingAPI.syncStoreLicence).mockResolvedValue({ licence_is_active: true } as never);
     vi.mocked(Capacitor.getPlatform).mockReturnValue("ios");
     vi.mocked(Capacitor.isPluginAvailable).mockReturnValue(true);
     vi.stubEnv("VITE_REVENUECAT_APPLE_API_KEY", "appl_test");
@@ -150,9 +151,11 @@ describe("SupporterSettings on Android", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(Capacitor.isNativePlatform).mockReturnValue(true);
+    vi.mocked(billingAPI.syncStoreLicence).mockResolvedValue({ licence_is_active: true } as never);
     vi.mocked(Capacitor.getPlatform).mockReturnValue("android");
     vi.mocked(Capacitor.isPluginAvailable).mockReturnValue(true);
     vi.mocked(isInstalledFromPlay).mockReturnValue(true);
+    vi.mocked(Purchases.purchasePackage).mockResolvedValue({} as never);
     vi.stubEnv("VITE_REVENUECAT_GOOGLE_API_KEY", "goog_test");
     vi.mocked(Purchases.getOfferings).mockResolvedValue({
       current: { monthly: monthlyPackage, lifetime: perpetualPackage },
@@ -171,6 +174,23 @@ describe("SupporterSettings on Android", () => {
     await user.click(screen.getByRole("button", { name: "Subscribe" }));
 
     expect(Purchases.purchasePackage).toHaveBeenCalledWith({ aPackage: monthlyPackage });
+  });
+
+  it.each([
+    { outcome: "succeeds", sync: () => Promise.resolve({ licence_is_active: true }) },
+    { outcome: "fails", sync: () => Promise.reject(new Error("502")) },
+  ])("syncs the licence after a purchase, and checks for it when sync $outcome", async ({ sync }) => {
+    vi.mocked(billingAPI.syncStoreLicence).mockImplementation(sync as never);
+    sessionStorage.clear();
+    const user = userEvent.setup();
+    renderSettings({});
+    await waitFor(() => expect(screen.getByRole("button", { name: "Subscribe" })).toBeEnabled());
+
+    await user.click(screen.getByRole("button", { name: "Subscribe" }));
+
+    await waitFor(() => expect(sessionStorage.getItem("pyxie:billing-snapshot")).not.toBeNull());
+    expect(billingAPI.syncStoreLicence).toHaveBeenCalledOnce();
+    expect(vi.mocked(useAuth)().refreshUser).toHaveBeenCalled();
   });
 
   it("offers no checkout on a sideloaded install", () => {

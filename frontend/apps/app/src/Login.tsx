@@ -4,15 +4,17 @@ import { useAuth } from "@pyxie/providers";
 import { AuthForm, SignupBotDefense } from "@pyxie/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router";
-import type { WelcomeState } from "@/components/WelcomeModal.tsx";
+import { useNavigate, useOutletContext } from "react-router";
 import { AppRoute } from "@/lib/routes.ts";
+import type { LoginContext } from "./RedirectIfAuthed.tsx";
 
 type AuthMode = "login" | "signup";
 
+/** Only sets the session: `RedirectIfAuthed` above it sees the new user and moves them on to the app. */
 export default function Login() {
   const { login } = useAuth();
   const navigate = useNavigate();
+  const { setIsNewAccount } = useOutletContext<LoginContext>();
   const { t } = useTranslation("auth");
 
   const [mode, setMode] = useState<AuthMode>("login");
@@ -24,7 +26,6 @@ export default function Login() {
       client: ClientType.APP,
     });
     login(access_token, user, refresh_token);
-    navigate(AppRoute.Home, { replace: true });
   };
 
   const handleSignup = async (username: string, password: string, email?: string, botDefense?: SignupBotDefense) => {
@@ -36,8 +37,8 @@ export default function Login() {
       password,
       client: ClientType.APP,
     });
+    setIsNewAccount(true);
     login(access_token, user, refresh_token);
-    navigate(AppRoute.Home, { replace: true, state: { welcome: true } satisfies WelcomeState });
   };
 
   const handleSubmit = mode === "login" ? handleLogin : handleSignup;

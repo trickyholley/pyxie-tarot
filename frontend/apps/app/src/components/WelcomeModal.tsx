@@ -19,7 +19,7 @@ export interface WelcomeState {
   welcome?: boolean;
 }
 
-/** Greets a brand-new account once, opened by `Login`'s signup passing `{ welcome: true }` as router state. */
+/** Greets a brand-new account once, opened by `RedirectIfAuthed` passing `{ welcome: true }` as router state. */
 export default function WelcomeModal() {
   const { t } = useTranslation("home");
   const { pathname, state } = useLocation();

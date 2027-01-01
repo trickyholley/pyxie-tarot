@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { Capacitor } from "@capacitor/core";
-import { Licence, type SupportPath } from "@pyxie/api-client";
+import { Licence, LicenceSource, type SupportPath } from "@pyxie/api-client";
 import { useAuth } from "@pyxie/providers";
 import {
   Button,
@@ -16,6 +16,7 @@ import { CreditCardCheck, CreditCardPlus, HandHeart, type LucideIcon } from "luc
 import { Fragment, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import StoreDisclosure from "@/components/StoreDisclosure";
+import StripeProgressDialog from "@/components/StripeProgressDialog";
 import SubscriptionManageAction from "@/components/SubscriptionManageAction";
 import SupporterStepHeader from "@/components/SupporterStepHeader";
 import SupporterTierCard from "@/components/SupporterTierCard";
@@ -55,15 +56,17 @@ export default function SupporterSettings() {
         perpetual: t("supporter.perpetual.price"),
         perpetualWas: t("supporter.perpetual.priceWas"),
       };
-  const stillSubscribedWarning = isSubscribed
-    ? t("supporter.stillSubscribedWarning", subscriptionPlatform(user.licence_source))
-    : undefined;
+  const replacesSubscription = user.licence_source === LicenceSource.STRIPE && hasWebCheckout;
+  const stillSubscribedWarning =
+    isSubscribed && !replacesSubscription
+      ? t("supporter.stillSubscribedWarning", subscriptionPlatform(user.licence_source))
+      : undefined;
 
   const checkoutButton = (path: SupportPath, label: string, Icon: LucideIcon) => (
     <Button
       type="button"
       disabled={hasStoreBilling && !store.ready}
-      onClick={() => void (hasStoreBilling ? store.purchase(path) : webCheckout.purchase())}
+      onClick={() => void (hasStoreBilling ? store.purchase(path) : webCheckout.purchase(path))}
     >
       {label}
       <Icon data-icon="inline-end" />
@@ -76,7 +79,7 @@ export default function SupporterSettings() {
 
   let monthlyBlurb: ReactNode = t("supporter.monthly.blurb");
 
-  if (isPermanentLicence) {
+  if (isPermanentLicence && user.redundant_subscription_sources.length > 0) {
     monthlyFooter = user.redundant_subscription_sources.map((source) => (
       <Fragment key={source}>
         <p className="text-xs font-bold text-destructive">
@@ -105,8 +108,10 @@ export default function SupporterSettings() {
       ) : (
         <SubscriptionManageAction source={user.licence_source} onNavigate={() => beginCheckout(user)} />
       );
-  } else {
-    monthlyFooter = hasStoreBilling && checkoutButton("monthly", t("supporter.monthly.subscribe"), CreditCardPlus);
+  } else if (!isPermanentLicence) {
+    monthlyFooter =
+      (hasStoreBilling || hasWebCheckout) &&
+      checkoutButton("monthly", t("supporter.monthly.subscribe"), CreditCardPlus);
   }
 
   let monthlyCurrentLabel;
@@ -140,6 +145,9 @@ export default function SupporterSettings() {
         !isComplete &&
         (hasStoreBilling || hasWebCheckout) && (
           <>
+            {isSubscribed && replacesSubscription && (
+              <p className="text-xs text-muted-foreground">{t("supporter.replacesSubscription")}</p>
+            )}
             {stillSubscribedWarning && <p className="text-xs font-bold text-destructive">{stillSubscribedWarning}</p>}
             {checkoutButton("perpetual", t("supporter.perpetual.buy"), CreditCardCheck)}
           </>
@@ -150,6 +158,7 @@ export default function SupporterSettings() {
 
   return (
     <div className="p-4">
+      <StripeProgressDialog progress={webCheckout.progress} />
       <Card className="w-full">
         <CardHeader>
           <SupporterStepHeader user={user} />

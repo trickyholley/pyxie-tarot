@@ -70,3 +70,24 @@ async def test_purge_deletes_only_accounts_past_grace_period(make_user, db_sessi
     assert await db_session.get(User, pending_id) is not None
     assert await db_session.get(User, untouched_id) is not None
     assert f"diary/{due_id}/" in deleted_prefixes
+
+
+async def test_purge_continues_past_an_account_that_fails(make_user, db_session, monkeypatch):
+    due = [await make_user(), await make_user()]
+    for user in due:
+        user.deletion_requested_at = datetime.now(UTC) - ACCOUNT_DELETION_GRACE - timedelta(minutes=1)
+    await db_session.commit()
+    due_ids = [user.id for user in due]
+    attempted = []
+
+    def fail_first(prefix):
+        attempted.append(prefix)
+        if len(attempted) == 1:
+            raise RuntimeError
+
+    monkeypatch.setattr("app.core.account_deletion.delete_prefix", fail_first)
+
+    await purge_due_accounts(db_session)
+
+    remaining = [user_id for user_id in due_ids if await db_session.get(User, user_id) is not None]
+    assert len(remaining) == 1

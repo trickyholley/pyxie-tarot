@@ -11,20 +11,26 @@ from fastapi import HTTPException, status
 from app.config import settings
 from app.core.billing.web import stripe_client
 from app.models.checkout import Checkout
-from app.schemas.checkout import CheckoutStatus
+from app.schemas.checkout import CheckoutStatus, SupportPath
 
 SESSION_LIFETIME = timedelta(hours=23)
+REVERSED_STATUSES = (CheckoutStatus.REFUNDED, CheckoutStatus.DISPUTED)
 
 
-def build_session_params(checkout_id: uuid.UUID, email: str) -> dict[str, Any]:
+def price_id(path: SupportPath) -> str | None:
+    return settings.STRIPE_MONTHLY_PRICE_ID if path == SupportPath.MONTHLY else settings.STRIPE_PERPETUAL_PRICE_ID
+
+
+def build_session_params(checkout_id: uuid.UUID, email: str, path: SupportPath) -> dict[str, Any]:
     reference = str(checkout_id)
+    is_monthly = path == SupportPath.MONTHLY
     return_url = f"{settings.FRONTEND_APP_URL}/settings/supporter?checkout={reference}"
     return {
-        "mode": "payment",
+        "mode": "subscription" if is_monthly else "payment",
         "managed_payments": {"enabled": True},
-        "line_items": [{"price": settings.STRIPE_PERPETUAL_PRICE_ID, "quantity": 1}],
+        "line_items": [{"price": price_id(path), "quantity": 1}],
         "client_reference_id": reference,
-        "payment_intent_data": {"metadata": {"checkout_id": reference}},
+        "subscription_data" if is_monthly else "payment_intent_data": {"metadata": {"checkout_id": reference}},
         "customer_email": email,
         "success_url": return_url,
         "cancel_url": return_url,
@@ -61,13 +67,13 @@ async def session_status(session: stripe.checkout.Session) -> CheckoutStatus:
         return CheckoutStatus(session.status)
     payment = session.payment_intent
     if session.payment_status == "paid":
-        return await _paid_status(payment.latest_charge)
+        return await charge_status(payment.latest_charge)
     if payment.status in ("requires_payment_method", "canceled"):
         return CheckoutStatus.FAILED
     return CheckoutStatus.PROCESSING
 
 
-async def _paid_status(charge: stripe.Charge) -> CheckoutStatus:
+async def charge_status(charge: stripe.Charge) -> CheckoutStatus:
     if charge.refunded:
         return CheckoutStatus.REFUNDED
     if charge.disputed:
@@ -78,5 +84,22 @@ async def _paid_status(charge: stripe.Charge) -> CheckoutStatus:
 
 
 async def retrieve_charge_reference(charge_id: str) -> str | None:
+    """Finds the checkout a charge belongs to. Only one-time charges carry it themselves; a subscription's is on the
+    invoice the charge paid."""
     charge = await stripe_client().v1.charges.retrieve_async(charge_id)
-    return getattr(charge.metadata, "checkout_id", None)
+    if "checkout_id" in charge.metadata:
+        return charge.metadata["checkout_id"]
+    if charge.payment_intent is None:
+        return None
+    payments = await stripe_client().v1.invoice_payments.list_async(
+        {
+            "payment": {"type": "payment_intent", "payment_intent": charge.payment_intent},
+            "expand": ["data.invoice"],
+        }
+    )
+    return invoice_reference(payments.data[0].invoice.to_dict()) if payments.data else None
+
+
+def invoice_reference(invoice: dict[str, Any]) -> str | None:
+    details = (invoice.get("parent") or {}).get("subscription_details") or {}
+    return (details.get("metadata") or {}).get("checkout_id")

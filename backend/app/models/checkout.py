@@ -6,6 +6,7 @@ from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.mixins import TimestampedModel
+from app.schemas.checkout import SupportPath
 
 
 class Checkout(TimestampedModel):
@@ -22,3 +23,7 @@ class Checkout(TimestampedModel):
     currency: Mapped[str] = mapped_column(Text)
     session_params: Mapped[dict] = mapped_column(JSONB)
     stripe_session_id: Mapped[str | None] = mapped_column(Text, unique=True)
+
+    @property
+    def path(self) -> SupportPath:
+        return SupportPath.MONTHLY if self.session_params["mode"] == "subscription" else SupportPath.PERPETUAL

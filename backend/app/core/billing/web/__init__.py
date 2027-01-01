@@ -8,9 +8,10 @@ from fastapi import HTTPException, status
 
 from app.config import settings
 from app.core.billing import require_configured
+from app.schemas.checkout import SupportPath
 
-PERPETUAL_AMOUNT = 2500
-PERPETUAL_CURRENCY = "usd"
+AMOUNTS = {SupportPath.MONTHLY: 200, SupportPath.PERPETUAL: 2500}
+CURRENCY = "usd"
 
 
 @lru_cache

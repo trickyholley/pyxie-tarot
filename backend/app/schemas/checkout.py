@@ -13,13 +13,25 @@ class CheckoutStatus(enum.StrEnum):
     EXPIRED = "expired"
     REFUNDED = "refunded"
     DISPUTED = "disputed"
+    ENDED = "ended"
+
+
+class SupportPath(enum.StrEnum):
+    MONTHLY = "monthly"
+    PERPETUAL = "perpetual"
 
 
 class CheckoutCreate(BaseModel):
     id: uuid.UUID
+    path: SupportPath = SupportPath.PERPETUAL
 
 
 class CheckoutRead(BaseModel):
     id: uuid.UUID
+    path: SupportPath
     status: CheckoutStatus
     url: str | None = None
+
+
+class PortalRead(BaseModel):
+    url: str

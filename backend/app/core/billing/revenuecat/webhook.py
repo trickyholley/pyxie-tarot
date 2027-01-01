@@ -14,6 +14,7 @@ from app.config import settings
 from app.core.billing import events, licence, require_configured
 from app.core.billing.revenuecat import (
     MONTHLY_PRODUCT_ID,
+    PAYMENT_EVENTS,
     PERPETUAL_PRODUCT_ID,
     from_milliseconds,
     licence_source,
@@ -21,14 +22,7 @@ from app.core.billing.revenuecat import (
 from app.models.user import User
 from app.schemas.user import Licence, LicenceSource
 
-_PURCHASE_EVENTS = {
-    "INITIAL_PURCHASE",
-    "RENEWAL",
-    "UNCANCELLATION",
-    "NON_RENEWING_PURCHASE",
-    "SUBSCRIPTION_EXTENDED",
-    "REFUND_REVERSED",
-}
+_PURCHASE_EVENTS = {*PAYMENT_EVENTS, "UNCANCELLATION", "NON_RENEWING_PURCHASE", "SUBSCRIPTION_EXTENDED"}
 _REFUND_CANCEL_REASON = "CUSTOMER_SUPPORT"
 
 
@@ -103,8 +97,14 @@ def _sync_purchase(user: User, source: LicenceSource, event: dict[str, Any]) -> 
     if _is_backing_subscription(user, source, event) and _is_superseded_expiry(user, event):
         return
     user.set_subscription_id(source, event.get("original_transaction_id"))
-    if not user.licence_is_permanent:
-        licence.renew_subscription(user, source, from_milliseconds(event["expiration_at_ms"]))
+    if user.licence_is_permanent:
+        return
+    expires_at = from_milliseconds(event["expiration_at_ms"])
+    is_month_counted = user.licence_source is source and user.licence_expires_at == expires_at
+    if event["type"] in PAYMENT_EVENTS and not is_month_counted:
+        licence.pay_for_month(user, source, expires_at)
+    else:
+        licence.set_subscription(user, source, expires_at)
 
 
 def _sync_cancellation(user: User, source: LicenceSource, event: dict[str, Any]) -> None:
@@ -129,8 +129,11 @@ def _sync_refund(user: User, source: LicenceSource, event: dict[str, Any], produ
         and user.perpetual_purchase_id == event["transaction_id"]
     )
     refunds_subscription = product_id == MONTHLY_PRODUCT_ID and _is_backing_subscription(user, source, event)
-    if refunds_perpetual or refunds_subscription:
-        licence.revoke_licence(user, from_milliseconds(event["purchased_at_ms"]))
+    if refunds_perpetual:
+        licence.revoke_perpetual(user, from_milliseconds(event["purchased_at_ms"]))
+    elif refunds_subscription:
+        # RevenueCat only reports a refund of the latest month.
+        licence.revoke_paid_months(user, 1)
 
 
 def _sync_expiration(user: User, source: LicenceSource, event: dict[str, Any]) -> None:

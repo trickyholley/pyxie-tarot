@@ -15,8 +15,9 @@ export function renderSettings(
   userOverrides: Partial<User>,
   initialEntries: ComponentProps<typeof MemoryRouter>["initialEntries"] = ["/settings/supporter"],
   siblings?: ReactNode,
+  authOverrides: Parameters<typeof mockAuthValue>[0] = {},
 ) {
-  vi.mocked(useAuth).mockReturnValue(mockAuthValue({ user: makeTestUser(userOverrides) }));
+  vi.mocked(useAuth).mockReturnValue(mockAuthValue({ user: makeTestUser(userOverrides), ...authOverrides }));
   const headers: (HeaderConfig | null)[] = [];
   const utils = render(
     <MemoryRouter initialEntries={initialEntries}>

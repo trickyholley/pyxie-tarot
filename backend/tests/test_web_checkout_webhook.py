@@ -64,17 +64,24 @@ async def test_a_payment_that_succeeds_after_failing_is_recorded(client, buyer, 
     assert checkout.status == "paid"
 
 
-async def test_a_refund_revokes_the_licence(client, buyer, checkout, fake_stripe, db_session):
+@pytest.mark.parametrize(("step_before", "step_owned"), [(0, 1), (1, 1), (2, 2)])
+async def test_a_refund_revokes_the_licence_and_restores_the_step(
+    client, buyer, checkout, fake_stripe, db_session, step_before, step_owned
+):
+    buyer.arcana_months_banked = step_before
+    await db_session.commit()
     fake_stripe.complete(checkout.stripe_session_id)
     await buyer.read(checkout.id)
+    assert buyer.arcana_step == step_owned
     fake_stripe.complete(checkout.stripe_session_id, refunded=True)
-    charge = {"id": "ch_test", "object": "charge", "metadata": {"checkout_id": str(checkout.id)}}
+    fake_stripe.charge_metadata = {"checkout_id": str(checkout.id)}
+    charge = {"id": "ch_test", "object": "charge"}
 
     assert (await post_event(client, "charge.refunded", charge)).status_code == 204
 
     assert checkout.status == "refunded"
     user = await user_row(db_session, buyer.id)
-    assert (user.licence, user.arcana_step) == (Licence.NONE, 0)
+    assert (user.licence, user.arcana_step) == (Licence.NONE, step_before)
 
 
 @pytest.mark.parametrize(

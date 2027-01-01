@@ -7,11 +7,13 @@ from typing import Any
 
 import httpx
 from fastapi import HTTPException, status
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
 from app.core.billing import events, licence, require_configured
-from app.core.billing.revenuecat import LICENCE_ENTITLEMENT, from_milliseconds, licence_source
+from app.core.billing.revenuecat import LICENCE_ENTITLEMENT, PAYMENT_EVENTS, from_milliseconds, licence_source
+from app.models.billing_event import BillingEvent
 from app.models.user import User
 from app.schemas.user import Licence, LicenceSource
 
@@ -57,7 +59,7 @@ async def sync_from_revenuecat(db: AsyncSession, user: User) -> None:
         if not user.licence_is_permanent:
             licence.grant_perpetual(user, source, purchase["store_purchase_identifier"])
     else:
-        _sync_subscription(user, source, item)
+        await _sync_subscription(db, user, source, item)
     await db.commit()
 
 
@@ -74,7 +76,7 @@ def _licence_item(items: list[dict[str, Any]], is_current: Callable[[dict], bool
     )
 
 
-def _sync_subscription(user: User, source: LicenceSource, subscription: dict[str, Any]) -> None:
+async def _sync_subscription(db: AsyncSession, user: User, source: LicenceSource, subscription: dict[str, Any]) -> None:
     if user.licence_is_permanent:
         return
     expires_at = from_milliseconds(subscription["ends_at"])
@@ -85,5 +87,20 @@ def _sync_subscription(user: User, source: LicenceSource, subscription: dict[str
         return
     if not backed_here:
         user.set_subscription_id(source, subscription["store_subscription_identifier"])
-    licence.renew_subscription(user, source, expires_at)
+    if await _is_month_counted(db, user, source, subscription["ends_at"]):
+        licence.set_subscription(user, source, expires_at)
+    else:
+        licence.pay_for_month(user, source, expires_at)
     user.licence_cancels_at_period_end = subscription["auto_renewal_status"] == "will_not_renew"
+
+
+async def _is_month_counted(db: AsyncSession, user: User, source: LicenceSource, expires_at_ms: int) -> bool:
+    """Whether a webhook already reported the payment for the month ending then. The licence alone can't tell, since
+    refunding a perpetual one leaves the subscription's access to be restored here."""
+    counted = select(BillingEvent.id).where(
+        BillingEvent.user_id == user.id,
+        BillingEvent.source == source,
+        BillingEvent.event_type.in_(PAYMENT_EVENTS),
+        BillingEvent.payload["event"]["expiration_at_ms"].astext == str(expires_at_ms),
+    )
+    return await db.scalar(counted.limit(1)) is not None

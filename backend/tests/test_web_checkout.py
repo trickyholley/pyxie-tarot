@@ -46,7 +46,7 @@ async def test_retrying_a_paid_checkout_returns_it_instead_of_starting_another(b
 
     response = await buyer.start(checkout.id)
 
-    assert response.json() == {"id": str(checkout.id), "status": "paid", "url": None}
+    assert response.json() == {"id": str(checkout.id), "path": "perpetual", "status": "paid", "url": None}
     assert fake_stripe.create_async.await_count == 1
 
 
@@ -69,7 +69,7 @@ async def test_a_second_purchase_is_not_started_once_paid_or_processing(
     assert response.status_code == expected_code
     assert fake_stripe.create_async.await_count == 1
     if expected_code == 200:
-        assert response.json() == {"id": str(checkout.id), "status": "processing", "url": None}
+        assert response.json() == {"id": str(checkout.id), "path": "perpetual", "status": "processing", "url": None}
 
 
 async def test_a_checkout_stripe_rejects_is_marked_failed(buyer, fake_stripe):
@@ -83,7 +83,7 @@ async def test_a_session_with_the_wrong_amount_fails_without_blocking_the_next(b
 
     response = await buyer.start(checkout.id)
 
-    assert response.json() == {"id": str(checkout.id), "status": "failed", "url": None}
+    assert response.json() == {"id": str(checkout.id), "path": "perpetual", "status": "failed", "url": None}
     fake_stripe.expire_async.assert_awaited_once_with(checkout.stripe_session_id)
     assert (await buyer.start()).json()["status"] == "open"
 

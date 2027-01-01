@@ -13,7 +13,7 @@ from app.config import settings
 from app.core.billing import events, require_configured
 from app.core.billing.web import stripe_errors_as_bad_gateway
 from app.core.billing.web.checkout import lock_checkout, sync_checkout
-from app.core.billing.web.session import retrieve_charge_reference
+from app.core.billing.web.session import invoice_reference, retrieve_charge_reference
 from app.models.checkout import Checkout
 from app.models.user import User
 from app.schemas.user import LicenceSource
@@ -45,7 +45,7 @@ async def sync_from_webhook(db: AsyncSession, event: dict[str, Any]) -> None:
         raise HTTPException(status.HTTP_409_CONFLICT)
 
     with stripe_errors_as_bad_gateway():
-        await sync_checkout(db, checkout, user)
+        await sync_checkout(db, checkout, user, _charge_id(stripe_object))
     await events.record_event(
         db, LicenceSource.STRIPE, event["id"], event["type"], user, {"object_id": stripe_object["id"]}
     )
@@ -53,16 +53,25 @@ async def sync_from_webhook(db: AsyncSession, event: dict[str, Any]) -> None:
 
 
 async def _checkout_for_object(db: AsyncSession, stripe_object: dict[str, Any]) -> Checkout | None:
-    if stripe_object["object"] == "checkout.session":
-        reference = stripe_object.get("client_reference_id")
-    elif stripe_object["object"] == "charge":
-        reference = stripe_object["metadata"].get("checkout_id")
-    elif stripe_object["object"] == "dispute":
-        with stripe_errors_as_bad_gateway():
-            reference = await retrieve_charge_reference(stripe_object["charge"])
-    else:
-        return None
     try:
-        return await db.get(Checkout, uuid.UUID(reference))
+        return await db.get(Checkout, uuid.UUID(await _checkout_reference(stripe_object)))
     except (TypeError, ValueError):
         return None
+
+
+async def _checkout_reference(stripe_object: dict[str, Any]) -> str | None:
+    match stripe_object["object"]:
+        case "checkout.session":
+            return stripe_object.get("client_reference_id")
+        case "subscription":
+            return stripe_object["metadata"].get("checkout_id")
+        case "invoice":
+            return invoice_reference(stripe_object)
+        case "charge" | "dispute":
+            with stripe_errors_as_bad_gateway():
+                return await retrieve_charge_reference(_charge_id(stripe_object))
+    return None
+
+
+def _charge_id(stripe_object: dict[str, Any]) -> str | None:
+    return {"charge": stripe_object["id"], "dispute": stripe_object.get("charge")}.get(stripe_object["object"])

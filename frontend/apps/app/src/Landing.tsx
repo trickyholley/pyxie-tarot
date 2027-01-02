@@ -11,18 +11,19 @@ export default function Landing() {
 
   return (
     <div className="max-w-2xl mx-auto my-8 text-center">
-      <div className="m-4 flex flex-col items-center">
-        <Logo className="size-20 mb-8" />
-        <h1 className="text-3xl font-bold italic">{t("landing.title")}</h1>
-        <h2 className="text-xl italic">{t("landing.subtitle")}</h2>
-      </div>
-      <Card className="m-4 p-4">
+      <Card className="m-4">
         <CardContent className="flex flex-col items-center gap-4 text-lg">
+          <Logo className="size-20" />
+          <div>
+            <h1 className="text-3xl font-bold italic">{t("landing.title")}</h1>
+            <h2 className="text-xl italic">{t("landing.subtitle")}</h2>
+          </div>
+          <hr className="w-full" />
           <p>
             <Trans i18nKey="landing.description" ns="marketing" components={{ i: <i /> }} />
           </p>
           <Button
-            className="w-64"
+            className="h-auto min-h-8 w-full flex-wrap"
             disabled
             variant="secondary"
             nativeButton={false}
@@ -31,7 +32,7 @@ export default function Landing() {
             <MirrorRound data-icon="inline-start" />
             <span className="line-through">{t("landing.tryQuickSpread")}</span> {t("landing.comingSoon")}
           </Button>
-          <Button className="w-64" nativeButton={false} render={<Link to={AppRoute.Login} />}>
+          <Button className="w-full" nativeButton={false} render={<Link to={AppRoute.Login} />}>
             <LogIn data-icon="inline-start" />
             {t("landing.loginOrSignup")}
           </Button>

@@ -250,7 +250,7 @@ export default function ThemeEditor() {
             </Alert>
           )}
 
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button type="button" variant="outline" className="flex-1" onClick={() => navigate(AppRoute.Appearance)}>
               <X data-icon="inline-start" />
               {t("theme.editor.cancel")}

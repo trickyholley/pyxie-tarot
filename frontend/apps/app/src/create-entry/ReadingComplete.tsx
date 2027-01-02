@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { Button } from "@pyxie/ui";
+import { Button, Card, CardContent } from "@pyxie/ui";
 import { SquareArrowRightExit } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
@@ -37,16 +37,18 @@ export default function ReadingComplete({ saveToDiary, onNewEntry }: ReadingComp
   };
 
   return (
-    <div className="flex flex-col items-center gap-8 pt-36 text-center">
-      <div className="flex flex-col gap-2">
-        <p className="animate-fade-in text-2xl font-medium tracking-wide">{t("readingComplete.title")}</p>
-        <p className="animate-fade-in-delay-2 text-muted-foreground italic">{subline}</p>
-      </div>
+    <Card className="w-full animate-fade-in-quick">
+      <CardContent className="flex flex-col items-center gap-8 pt-28 pb-4 text-center">
+        <div className="flex flex-col gap-2">
+          <p className="animate-fade-in text-2xl font-medium tracking-wide">{t("readingComplete.title")}</p>
+          <p className="animate-fade-in-delay-2 text-base text-muted-foreground italic">{subline}</p>
+        </div>
 
-      <Button type="button" className="animate-fade-in-delay-3" onClick={handleNewEntry}>
-        <SquareArrowRightExit data-icon="inline-start" />
-        {t("readingComplete.leave")}
-      </Button>
-    </div>
+        <Button type="button" className="w-full animate-fade-in-delay-3" onClick={handleNewEntry}>
+          <SquareArrowRightExit data-icon="inline-start" />
+          {t("readingComplete.leave")}
+        </Button>
+      </CardContent>
+    </Card>
   );
 }

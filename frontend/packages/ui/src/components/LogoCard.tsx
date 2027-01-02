@@ -32,13 +32,13 @@ export default function LogoCard({
   headerExtra,
   className,
   titleClassName,
-  height = "screen",
+  height = "content",
   children,
 }: LogoCardProps) {
   return (
     <div
       className={cn(
-        "flex items-center justify-center px-4 py-8",
+        "flex items-start justify-center px-4 py-8",
         height === "screen" && "min-h-dvh",
         height === "fill" && "h-full",
       )}

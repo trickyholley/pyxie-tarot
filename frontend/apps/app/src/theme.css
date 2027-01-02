@@ -1,5 +1,10 @@
 :root {
   --background: var(--accent);
+  --text-xs: 0.875rem;
+  --text-sm: 1rem;
+  --text-base: 1.125rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.375rem;
   /* apps/app's default face (issue #239) - admin sets the same override statically (its theme.css),
    * since it has no per-user font picker. ThemeProvider overrides this the same way it sets the
    * color vars above, once a non-default font is picked. */
@@ -22,3 +27,7 @@
 
 /* Named themes (see issue #21) are applied at runtime by ThemeProvider setting CSS custom
  * properties from @pyxie/api-client's BUILTIN_THEMES, not by static rules here. */
+
+.lucide {
+  --spacing: 0.28125rem;
+}

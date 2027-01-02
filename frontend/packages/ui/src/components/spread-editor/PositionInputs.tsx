@@ -59,7 +59,7 @@ export default function PositionInputs({
   const axisInputClassName = "h-5 w-9 shrink-0 border-0 bg-transparent p-0 text-right text-xs tabular-nums";
 
   return (
-    <div className={cn("flex items-center justify-between gap-2", className)}>
+    <div className={cn("flex flex-wrap items-center justify-between gap-2", className)}>
       <Label className="shrink-0 text-xs text-muted-foreground">
         <Move className="size-3.5" aria-hidden />
         {strings.positionLabel}

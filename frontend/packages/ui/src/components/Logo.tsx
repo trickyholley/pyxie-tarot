@@ -8,6 +8,7 @@ import missingno from "../assets/missingno.svg";
 
 interface LogoProps {
   className?: string;
+  size?: "small" | "large";
   // Opt-in per render site (see issue #112) - only Settings' theme picker passes this.
   themeEasterEgg?: boolean;
   /** Forces the spin on regardless of `LoadingContext` - for `LoadingScreen`, which stands in for a
@@ -17,8 +18,10 @@ interface LogoProps {
 
 const CINNABAR = "Cinnabar";
 
+const OUTER_RING = { radius: 994, width: 47 };
+
 /** The header/loading logo; spins while `isLoading` and swaps to the MissingNo. easter egg on the Cinnabar theme. */
-export default function Logo({ className, themeEasterEgg = false, spinning }: LogoProps) {
+export default function Logo({ className, size = "large", themeEasterEgg = false, spinning }: LogoProps) {
   // Rendered in trees with no LoadingProvider/ThemeProvider (tests, apps/admin) - read contexts
   // directly instead of a "must be wrapped" hook.
   const contextLoading = useContext(LoadingContext)?.isLoading ?? false;
@@ -40,13 +43,41 @@ export default function Logo({ className, themeEasterEgg = false, spinning }: Lo
   }, [isLoading]);
 
   return (
-    <img
-      src={isCinnabar ? missingno : logo}
-      alt={isCinnabar ? "MissingNo." : "Pyxie Tarot"}
-      className={cn("size-10 object-contain opacity-100", isSpinning ? "animate-logo-active" : "logo-idle", className)}
+    <span
+      className={cn(
+        "relative inline-block size-10 opacity-100",
+        isSpinning ? "animate-logo-active" : "logo-idle",
+        className,
+      )}
       onAnimationIteration={() => {
         if (!isLoadingRef.current) setIsSpinning(false);
       }}
-    />
+    >
+      <img
+        src={isCinnabar ? missingno : logo}
+        alt={isCinnabar ? "MissingNo." : "Pyxie Tarot"}
+        className="size-full object-contain"
+      />
+      {!isCinnabar && (
+        <svg
+          viewBox="0 0 2048 2048"
+          aria-hidden="true"
+          data-testid="logo-solid-ring"
+          className={cn(
+            "absolute inset-0 size-full transition-opacity duration-700 ease-in-out",
+            size === "small" ? "opacity-100" : "opacity-0",
+          )}
+        >
+          <circle
+            cx={1024}
+            cy={1024}
+            r={OUTER_RING.radius}
+            strokeWidth={OUTER_RING.width}
+            stroke="#050404"
+            fill="none"
+          />
+        </svg>
+      )}
+    </span>
   );
 }

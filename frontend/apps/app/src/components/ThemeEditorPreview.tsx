@@ -63,7 +63,7 @@ export default function ThemeEditorPreview() {
         </CardContent>
       </Card>
 
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <Input placeholder={t("theme.editor.preview.inputPlaceholder")} className="flex-1" />
         <Popover>
           <PopoverTrigger render={<Button type="button" variant="outline" size="sm" />}>

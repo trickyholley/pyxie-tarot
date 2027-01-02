@@ -26,19 +26,19 @@ describe("Logo", () => {
   it("renders the idle state when not loading", () => {
     renderWithLoading(false);
 
-    expect(screen.getByAltText("Pyxie Tarot")).toHaveClass("logo-idle", "opacity-100");
+    expect(screen.getByAltText("Pyxie Tarot").parentElement).toHaveClass("logo-idle", "opacity-100");
   });
 
   it("renders the active animation when loading", () => {
     renderWithLoading(true);
 
-    expect(screen.getByAltText("Pyxie Tarot")).toHaveClass("animate-logo-active", "opacity-100");
+    expect(screen.getByAltText("Pyxie Tarot").parentElement).toHaveClass("animate-logo-active", "opacity-100");
   });
 
   it("falls back to the idle state when rendered outside a LoadingProvider", () => {
     render(<Logo />);
 
-    expect(screen.getByAltText("Pyxie Tarot")).toHaveClass("logo-idle", "opacity-100");
+    expect(screen.getByAltText("Pyxie Tarot").parentElement).toHaveClass("logo-idle", "opacity-100");
   });
 
   it("swaps to MissingNo. when the Cinnabar theme is active and themeEasterEgg is set", () => {
@@ -63,5 +63,24 @@ describe("Logo", () => {
     render(<Logo />);
 
     expect(screen.getByAltText("Pyxie Tarot")).toBeInTheDocument();
+  });
+
+  it.each([
+    ["small", "opacity-100"],
+    ["large", "opacity-0"],
+  ] as const)("TODO: %s", (size, opacity) => {
+    render(<Logo size={size} />);
+
+    expect(screen.getByTestId("logo-solid-ring")).toHaveClass(opacity);
+  });
+
+  it("TODO", () => {
+    render(
+      <ThemeContext.Provider value={{ theme: { name: "Cinnabar" }, setTheme: vi.fn() }}>
+        <Logo size="small" themeEasterEgg />
+      </ThemeContext.Provider>,
+    );
+
+    expect(screen.queryByTestId("logo-solid-ring")).not.toBeInTheDocument();
   });
 });

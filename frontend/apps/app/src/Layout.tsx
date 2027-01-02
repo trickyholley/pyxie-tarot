@@ -38,6 +38,7 @@ export default function Layout() {
           <div className="mx-auto max-w-(--app-width) pt-safe-16 pb-safe-16">
             <Header title={header?.title} backTo={header?.backTo} icon={header?.icon} />
             <Logo
+              size={logoFocused ? "large" : "small"}
               themeEasterEgg={pathname === AppRoute.Appearance}
               // z-40 - above Header/BottomNav's z-30 (Header.tsx, BottomNav.tsx), since this logo is meant
               // to overlay the header while animating to its focused position.

@@ -18,7 +18,7 @@ export default function Home() {
       <Card className="w-full">
         <CardContent className="flex flex-col items-center gap-4 text-center">
           <p className="text-muted-foreground">{t("greeting", { username: user?.username })}</p>
-          <Button nativeButton={false} render={<Link to={AppRoute.Reading} />}>
+          <Button className="w-full" nativeButton={false} render={<Link to={AppRoute.Reading} />}>
             <MirrorRound data-icon="inline-start" />
             {t("startReading")}
           </Button>

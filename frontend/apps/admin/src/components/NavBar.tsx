@@ -21,7 +21,7 @@ export default function NavBar() {
     <header className="flex items-center justify-between border-b px-4 py-2">
       <div className="flex items-center space-x-2">
         <span className="flex items-center gap-2 font-bold text-lg p-2 border-r">
-          <Logo />
+          <Logo size="small" />
           {t("appTitle")}
         </span>
         <NavigationMenu>

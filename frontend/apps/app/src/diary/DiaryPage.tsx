@@ -32,7 +32,7 @@ export default function DiaryPage() {
         value={view}
         onChange={showView}
         label={t("viewsLabel")}
-        className="w-full max-w-48"
+        className="w-full max-w-56"
       />
 
       {visited.list && (

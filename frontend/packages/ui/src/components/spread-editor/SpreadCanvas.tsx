@@ -237,7 +237,7 @@ export default function SpreadCanvas({
           {strings.dragHint}
         </p>
 
-        <div className="max-h-[40dvh] overflow-y-auto border-t p-1 pt-3">
+        <div className="border-t p-1 pt-3">
           <PositionLabelList
             positions={positions}
             activeIndex={activeIndex}
